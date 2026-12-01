@@ -327,3 +327,17 @@ export function nextStep(roots, parses) {
   }
   return { kind: 'done' };
 }
+
+/**
+ * Compare the user's tags with the answer key.
+ * @returns {{missing:number[], wrong:number[], right:number[]}} word indexes
+ */
+export function compareTags(user, key) {
+  const out = { missing: [], wrong: [], right: [] };
+  user.forEach((t, i) => {
+    if (!t) out.missing.push(i);
+    else if (t === key[i]) out.right.push(i);
+    else out.wrong.push(i);
+  });
+  return out;
+}

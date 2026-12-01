@@ -1,7 +1,7 @@
 // DOM wiring.
 
 import { COL, LABELS, LABEL_KEYS, POSL, SILENT, guess, tokenize, display } from './lexicon.js';
-import { parse, analyze, str, describe, brackets, qtree, forest as forestTex, compare, nextStep } from './grammar.js';
+import { parse, analyze, str, describe, brackets, qtree, forest as forestTex, compare, nextStep, compareTags } from './grammar.js';
 import { Builder } from './builder.js';
 import { renderTree, standaloneSvg, esc } from './render.js';
 import { LEVELS, pointsFor } from './practice.js';
@@ -28,6 +28,13 @@ let parses = null;
 let ai = 0;           // answer index
 let marks = null;     // feedback outlines from the last check
 let hinted = [];      // node ids outlined by the last hint
+let key = [];         // answer-key tags for the user's words
+let tagMarks = {};    // word index -> 'ok' | 'bad' after "Check tags"
+let autoTag = false;  // fill in tags automatically?
+const AUTO_KEY = 'syntax-tree-builder:autotag';
+const tagsComplete = () => base.every((t) => t.pos);
+const tagsRight = () => base.every((t, i) => t.pos === key[i]);
+const left = () => base.filter((t) => !t.pos).length;
 
 // practice state
 let mode = 'free';
@@ -44,7 +51,8 @@ function say(msg, kind = '') {
 
 function hint() {
   const s = b.selection();
-  if (b.forest.length === 1 && b.forest[0].kids.length) say('One tree! Press “Check my tree”.');
+  if (!tagsComplete()) say('First tag the words in step 2 (' + left() + ' left). Then build the tree here.');
+  else if (b.forest.length === 1 && b.forest[0].kids.length) say('One tree! Press “Check my tree”.');
   else if (!s.length) say('Select one node to wrap it (e.g. N → NP), or two neighbours to join them.');
   else if (s.length === 1) say('Selected ' + s[0].label + '. Pick a label to wrap it, or select a neighbour to join the two.');
   else say('Selected ' + s[0].label + ' + ' + s[1].label + '. Pick the label of their parent.');
@@ -63,7 +71,8 @@ function redraw(focusId) {
   const active = document.activeElement;
   const hadFocus = active && active.closest && active.closest('#svg .node');
   if (focusId === undefined && hadFocus) focusId = +hadFocus.dataset.id;
-  const r = renderTree({ words: words(), roots: b.forest, markerId: 'ar1', selected: b.selected, marks, hinted, interactive: true });
+  const r = renderTree({ words: words(), roots: b.forest, markerId: 'ar1', selected: b.selected, marks, hinted, interactive: tagsComplete() });
+  $('labels').classList.toggle('labels-off', !tagsComplete());
   sizeSvg(svg, r);
   svg.innerHTML = r.markup;
   if (focusId !== undefined) {
@@ -76,11 +85,16 @@ function drawTokens() {
   $('tokens').innerHTML = tokens
     .map((t, i) => {
       const w = esc(display(t.text));
+      const bi = i - (imper ? 1 : 0);
+      const mk = t.fixed ? '' : tagMarks[bi] || '';
       const ctl = t.fixed
         ? '<span class="fixed" title="silent subject">NP</span>'
-        : '<select data-i="' + (i - (imper ? 1 : 0)) + '" aria-label="Part of speech for “' + w + '”" title="' + esc(NAMES[t.pos] || '') + '">' +
+        : '<select data-i="' + bi + '" aria-label="Part of speech for “' + w + '”' + (mk === 'ok' ? ', correct' : mk === 'bad' ? ', not correct' : '') + '" title="' + esc(NAMES[t.pos] || 'choose a part of speech') + '">' +
+          '<option value=""' + (t.pos ? '' : ' selected') + '>?</option>' +
           POSL.map((p) => '<option value="' + p + '"' + (p === t.pos ? ' selected' : '') + '>' + p + '</option>').join('') + '</select>';
-      return '<div class="chip"><i class="dot" style="background:' + COL[t.pos] + '" aria-hidden="true"></i><span>' + w + '</span>' + ctl + '</div>';
+      const markTxt = mk === 'ok' ? '✓' : mk === 'bad' ? '✗' : '';
+      const cls = 'chip' + (!t.pos ? ' empty' : '') + (mk ? ' ' + mk : '');
+      return '<div class="' + cls + '"><i class="dot" style="background:' + (COL[t.pos] || 'transparent') + '" aria-hidden="true"></i><span>' + w + '</span>' + ctl + (markTxt ? '<span class="mark" aria-hidden="true">' + markTxt + '</span>' : '') + '</div>';
     })
     .join('');
 }
@@ -116,36 +130,39 @@ function load(sentence, tags, imp) {
   $('inpMsg').textContent = '';
   if (!ws.length) { $('inpMsg').textContent = 'Type a sentence first.'; return false; }
   if (ws.length > MAX_WORDS) { $('inpMsg').textContent = 'Please use ' + MAX_WORDS + ' words or fewer (you have ' + ws.length + ').'; return false; }
-  const userTags = tags && tags.length === ws.length && tags.every((t) => POSL.includes(t));
-  let tg = userTags ? tags : guess(ws);
-  // a command starts with a verb, possibly after "please" / an adverb
-  const firstNonAdv = tg.find((t) => t !== 'Adv');
+  const guessed = guess(ws);
   // a command starts with a bare verb (watch…, please close…), not with an -ing or -ed form
-  const vi = tg.indexOf('V');
+  const firstNonAdv = guessed.find((t) => t !== 'Adv');
+  const vi = guessed.indexOf('V');
   imper = typeof imp === 'boolean' ? imp : firstNonAdv === 'V' && vi <= 1 && !/(ing|ed)$/i.test(ws[vi] || '');
-  let changed = [];
-  if (!userTags) {
-    const prefix = imper ? { tags: ['NP'], words: [SILENT] } : undefined;
-    const r = analyze(ws, tg, prefix);
-    if (r.parses.length) { changed = r.changed.map((i) => ({ i, from: tg[i], to: r.tags[i] })); tg = r.tags; }
-  }
-  base = ws.map((w, i) => ({ text: w, pos: tg[i] }));
+  const r = analyze(ws, guessed, imper ? { tags: ['NP'], words: [SILENT] } : undefined);
+  key = r.tags;
+  const given = autoTag && tags && tags.length === ws.length && tags.every((t) => POSL.includes(t)) ? tags : null;
+  base = ws.map((w, i) => ({ text: w, pos: autoTag ? (given ? given[i] : key[i]) : '' }));
+  tagMarks = {};
+  setTagMsg('');
   $('imp').checked = imper;
   if (mode === 'free') $('inp').value = ws.join(' ');
   fresh();
-  if (mode === 'free' && !getParses().length) {
-    say('The grammar finds no analysis for this sentence, even after trying other tags. Check the tags; the sentence may use a structure the tool does not cover (see “How it works”).', 'err');
-  } else if (changed.length) {
-    say('Tags adjusted so the sentence fits the grammar: ' + changed.map((c) => '“' + ws[c.i] + '” ' + c.from + ' → ' + c.to).join(', ') + '. Change them back if you disagree.', 'tip');
+  if (!r.parses.length) {
+    say('Heads-up: the grammar finds no analysis for this sentence, so there is no answer key to check against. It may use a structure the tool does not cover (see “How it works”).', 'err');
   }
   return true;
 }
 
-const getParses = () => parses || (parses = parse(tokens.map((t) => t.pos), words()));
+// the answer always comes from the answer-key tags, not from the user's tags
+const getParses = () => parses || (parses = parse((imper ? ['NP'] : []).concat(key), words()));
 const clearFeedback = () => { marks = null; hinted = []; };
 
 // ---------- actions ----------
+function needTags() {
+  if (tagsComplete()) return false;
+  say('Tag every word in step 2 first (' + left() + ' left).', 'err');
+  return true;
+}
+
 function apply(label) {
+  if (needTags()) return;
   const res = b.apply(label);
   if (!res.ok) { say(res.error, 'err'); return; }
   clearFeedback();
@@ -155,6 +172,7 @@ function apply(label) {
 }
 
 function toggle(id) {
+  if (needTags()) return;
   b.toggle(id);
   clearFeedback();
   redraw(id);
@@ -164,10 +182,50 @@ function toggle(id) {
 const spanText = (s, e) => tokens.slice(s, e).map((t) => display(t.text)).join(' ');
 const nodeText = (n) => spanText(n._s, n._e);
 
+function setTagMsg(msg, kind = '') {
+  const el = $('tagMsg');
+  el.textContent = msg;
+  el.className = 'tag-msg' + (kind ? ' ' + kind : '');
+}
+
+function checkTags() {
+  const c = compareTags(base.map((t) => t.pos), key);
+  if (c.missing.length) {
+    setTagMsg('Choose a tag for every word first (' + c.missing.length + ' left: ' + c.missing.map((i) => '“' + base[i].text + '”').join(', ') + ').', 'err');
+    return;
+  }
+  tagMarks = {};
+  c.right.forEach((i) => (tagMarks[i] = 'ok'));
+  c.wrong.forEach((i) => (tagMarks[i] = 'bad'));
+  drawTokens();
+  if (!c.wrong.length) setTagMsg('All ' + base.length + ' tags are correct! Now build the tree in step 3.', 'ok');
+  else setTagMsg(c.right.length + ' of ' + base.length + ' correct. Look again at ' + c.wrong.map((i) => '“' + base[i].text + '”').join(', ') + '.', 'err');
+}
+
+function showTags() {
+  base.forEach((t, i) => (t.pos = key[i]));
+  if (round) round.hints += 2;
+  tagMarks = {};
+  base.forEach((_, i) => (tagMarks[i] = 'ok'));
+  fresh();
+  setTagMsg('Tags filled in from the answer key. Now build the tree in step 3.', 'ok');
+}
+
 function giveHint() {
+  if (round) round.hints++;
+  const c = compareTags(base.map((t) => t.pos), key);
+  if (c.missing.length || c.wrong.length) {
+    // tags come first: point at the first word that is untagged or wrong, without giving the tag away
+    const i = Math.min(...c.missing.concat(c.wrong));
+    tagMarks[i] = c.missing.includes(i) ? '' : 'bad';
+    drawTokens();
+    const sel = $('tokens').querySelector('select[data-i="' + i + '"]');
+    if (sel) sel.focus();
+    say(c.missing.includes(i) ? 'Hint: start by tagging “' + base[i].text + '” in step 2.' : 'Hint: look again at the tag of “' + base[i].text + '”.', 'tip');
+    return;
+  }
   const p = getParses();
   const step = nextStep(b.forest, p);
-  if (round) round.hints++;
   if (!step) { say('No hint available: the grammar finds no analysis for these tags. Check the tags.', 'err'); return; }
   if (step.kind === 'done') { say('Your tree is complete. Press “Check my tree”.', 'tip'); return; }
   if (step.kind === 'undo') {
@@ -187,6 +245,11 @@ function giveHint() {
 }
 
 function check() {
+  if (needTags()) return;
+  if (!tagsRight()) {
+    say('Some tags differ from the answer key, so the tree cannot match yet. Press “Check tags” in step 2 to see which words to fix.', 'err');
+    return;
+  }
   if (b.forest.length !== 1) {
     say(b.forest.length + ' separate pieces left. Join them into one tree first.', 'err');
     return;
@@ -450,8 +513,10 @@ $('tokens').addEventListener('change', (e) => {
   if (e.target.tagName !== 'SELECT') return;
   const i = +e.target.dataset.i;
   base[i].pos = e.target.value;
+  delete tagMarks[i];
+  setTagMsg('');
   fresh();
-  say('Tag changed. Tree reset.');
+  if (tagsComplete()) say('All words tagged. Press “Check tags”, or start building.');
   const sel = $('tokens').querySelector('select[data-i="' + i + '"]');
   if (sel) sel.focus();
 });
@@ -527,6 +592,16 @@ document.querySelectorAll('.menu-body').forEach((m) =>
     if (btn) doExport(btn.dataset.x, m.dataset.src);
   })
 );
+
+$('checkTags').addEventListener('click', checkTags);
+$('showTags').addEventListener('click', showTags);
+$('autoTag').addEventListener('change', () => {
+  autoTag = $('autoTag').checked;
+  try { localStorage.setItem(AUTO_KEY, autoTag ? '1' : '0'); } catch { /* ignore */ }
+  if (autoTag) { base.forEach((t, i) => { if (!t.pos) t.pos = key[i]; }); tagMarks = {}; setTagMsg(''); fresh(); }
+});
+try { autoTag = localStorage.getItem(AUTO_KEY) === '1'; } catch { /* ignore */ }
+$('autoTag').checked = autoTag;
 
 loadScore();
 if (LEVELS.some((l) => l.id === score.level)) level = score.level;

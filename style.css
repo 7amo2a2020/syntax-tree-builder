@@ -252,3 +252,20 @@ footer.site { margin-top: 22px; color: var(--text-2); font-size: 13px; text-alig
   .tree-wrap svg { min-width: var(--minw, 0); }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+
+/* ---------- tagging ---------- */
+.tag-tools { margin-top: 12px; }
+.check.inline { margin-top: 0; margin-left: auto; }
+.tag-msg { font-size: 13.5px; margin-top: 8px; color: var(--text-2); }
+.tag-msg:empty { display: none; }
+.tag-msg.ok { color: var(--success); font-weight: 600; }
+.tag-msg.err { color: var(--danger); }
+.chip.empty { background: var(--surface-2); color: var(--text); border-style: dashed; border-color: var(--accent-strong); }
+.chip.ok { box-shadow: inset 0 0 0 2px var(--success); }
+.chip.bad { box-shadow: inset 0 0 0 2px var(--danger); }
+.chip .mark { font-size: 13px; font-weight: 700; width: 14px; text-align: center; }
+.chip.ok .mark { color: #1d6b35; }
+.chip.bad .mark { color: #a02828; }
+.chip.empty .mark { color: var(--text-2); }
+.labels-off .lab { opacity: .45; }
+@media (max-width: 640px) { .check.inline { margin-left: 0; } }

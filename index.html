@@ -72,9 +72,15 @@
     <div class="card-head">
       <span class="step" aria-hidden="true">2</span>
       <h2 id="h-tags">Parts of speech</h2>
-      <span class="head-note">Guessed for you. Change any tag; the tree resets.</span>
+      <span class="head-note">Choose the part of speech of every word, then press “Check tags”.</span>
     </div>
     <div class="row" id="tokens"></div>
+    <div class="row tag-tools">
+      <button class="btn pri" type="button" id="checkTags">Check tags</button>
+      <button class="btn ghost" type="button" id="showTags">Show tags</button>
+      <label class="check inline"><input type="checkbox" id="autoTag"> Fill in tags for me</label>
+    </div>
+    <p id="tagMsg" class="tag-msg" aria-live="polite"></p>
   </section>
 
   <section class="card build" id="build" aria-labelledby="h-build" tabindex="-1">
@@ -147,7 +153,7 @@
     <summary><h2>How it works</h2></summary>
     <ol>
       <li><strong>Type a sentence</strong> (20 words or fewer) and press Analyze, or switch to <strong>Practice</strong> for graded sentences with points and a streak.</li>
-      <li><strong>Check the tags.</strong> Each word gets a part of speech. If the first guess gives no analysis, the tool tries other tags for ambiguous or unknown words and tells you what it changed. You can always change a tag yourself.</li>
+      <li><strong>Tag the words.</strong> Choose a part of speech for every word, then press <strong>Check tags</strong>: each word is marked ✓ or ✗ without giving the answer away. <strong>Show tags</strong> reveals them. Prefer to skip this step? Tick “Fill in tags for me”.</li>
       <li><strong>Build bottom-up.</strong> Select one node and pick a label to wrap it (N → NP), or two neighbouring nodes to join them (Det + N → NP).</li>
       <li><strong>Binary branching</strong> is enforced: every node has one or two children, never three, and only neighbours can be joined, so branches never cross.</li>
       <li><strong>Stuck?</strong> Hint shows the next correct step, or tells you which node to undo.</li>

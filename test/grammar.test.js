@@ -191,3 +191,8 @@ test('nextStep: suggests the first merge, then flags a wrong node', async () => 
   assert.equal(s2.kind, 'undo');
   assert.equal(s2.node.label, 'VP');
 });
+
+test('compareTags: missing, wrong and right words', async () => {
+  const { compareTags } = await import('../js/grammar.js');
+  assert.deepEqual(compareTags(['Det', '', 'V', 'N'], ['Det', 'Adj', 'N', 'N']), { missing: [1], wrong: [2], right: [0, 3] });
+});

@@ -13,7 +13,8 @@ A practice tool for linguistics students: type a sentence, tag the words, and bu
 - **Check my tree** highlights wrong constituents (red dashed), wrong labels (amber) and names a missing node
 - **Show answer** runs a CKY chart parser and lists every reading; the pink arrow marks the PP attachment
 - Grammar follows introductory textbook conventions (Carnie, Tallerman, Radford): NPs with adjectives, degree words, predeterminers, numerals and possessives; PPs; auxiliaries, negation, passives and infinitival *to*; ditransitives, *put*, object control and bare infinitives (V′); small clauses (SC); *that*-clauses, relative and reduced relative clauses, adverbial clauses; yes/no, wh- and embedded questions (C′, CP); coordination; comparatives; commands with a silent subject
-- If the guessed tags give no analysis, it re-tags ambiguous or unknown words automatically and says what it changed
+- You tag the words yourself: **Check tags** marks each word right or wrong without giving the answer away, **Show tags** reveals them, or tick "Fill in tags for me"
+- The answer key re-tags ambiguous or unknown words automatically when the first guess gives no analysis
 - Sentences up to 20 words
 - Export as bracket notation, LaTeX (qtree / forest), SVG or PNG; share link with sentence and tags
 - Keyboard operable, light and dark mode, works from 360px wide

@@ -9,7 +9,7 @@ export class Builder {
 
   reset() {
     this.uid = 0;
-    this.forest = this.tokens.map((t, i) => ({ id: this.uid++, label: t.pos, kids: [], word: t.text, col: i }));
+    this.forest = this.tokens.map((t, i) => ({ id: this.uid++, label: t.pos || '?', kids: [], word: t.text, col: i }));
     this.selected = [];
     this.hist = [];
   }
