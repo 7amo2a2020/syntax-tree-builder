@@ -1,82 +1,134 @@
 // Binary grammar, CKY chart parser and tree utilities.
 // Node shape: { id?, label, kids: [node], word?, col? }. Lexical nodes have kids: [], a word and its column.
 
-import { SILENT, DEGREE, DITRANS, PUT, CLAUSAL, SUBORD, OBJCTRL, PREDET, SCVERBS, BAREINF, TEMPORAL, isWh, tagsFor, LEX } from './lexicon.js';
+import { SILENT, DEGREE, DITRANS, PUT, CLAUSAL, SUBORD, OBJCTRL, PREDET, SCVERBS, BAREINF, TEMPORAL, isWh, courseOptions, LEX } from './lexicon.js';
+
+// Conventions follow the course slides (Syntax I; O'Grady et al. 2017, Contemporary Linguistics, ch. 5):
+//   XP → (Specifier) X′,  X′ → X (Complement),  X′ → X′ Adjunct.
+//   The X′ level is left out when there is no specifier or no complement: [NP Det N], [VP V NP], [AP Deg A].
+//   Names and pronouns are N; possessives are NPs in the specifier of NP; preverbal adverbs specify V; Deg specifies A, P, Adv.
 
 const low = (w) => String(w || '').toLowerCase();
 /** Leftmost word of a subtree. */
 const firstWord = (n) => (n.kids.length ? firstWord(n.kids[0]) : n.word);
-/** Word of a lexical node (or of the head V inside V′). */
-const headWord = (n) => low(n.kids.length ? headWord(n.kids[0]) : n.word);
+/** Head word: follow the leftmost lexical head down the tree. */
+const headWord = (n) => {
+  if (!n.kids.length) return low(n.word);
+  const cat = n.label.replace(/(P|′)$/, '');               // NP → N, N′ → N, AdvP → Adv
+  const head =
+    n.kids.find((k) => k.label === cat + '′' && k !== n) ||   // the bar level
+    n.kids.find((k) => k.label === cat) ||                    // the lexical head
+    n.kids.find((k) => k.label === n.label);                  // a coordinated / adjoined copy
+  return headWord(head || n.kids[0]);
+};
 const lastLeaf = (n) => (n.kids.length ? lastLeaf(n.kids[n.kids.length - 1]) : n);
 const firstLeaf = (n) => (n.kids.length ? firstLeaf(n.kids[0]) : n);
-const notDegree = (adv) => !DEGREE.has(headWord(adv));
-/** Adjuncts attach below auxiliaries: [VP will [VP [VP arrive] tomorrow]], not above. */
-const notAuxVP = (vp) => !(vp.kids.length === 2 && vp.kids[0].label === 'Aux' && vp.kids[1].label === 'VP');
-/** A pre-verbal adverb attaches above post-verbal adjuncts: [VP always [VP [VP drinks coffee] [PP in the morning]]]. */
-const notAdvVP = (vp) => !(vp.kids.length === 2 && vp.kids[0].label === 'Adv');
-const adjunctOK = (vp) => notAuxVP(vp) && notAdvVP(vp) && !(vp.kids.length === 1 && vp.kids[0].label === 'Aux');
-/** After copular be + adjective, a PP belongs to the adjective: is [AdjP afraid [PP of dogs]]. */
-const notCopAdj = (vp) => !(vp.kids.length === 2 && vp.kids[0].label === 'Aux' && (vp.kids[1].label === 'Adj' || vp.kids[1].label === 'AdjP'));
+/** Preposition heading a PP. */
+const pHead = (pp) => headWord(pp);
+
+/** X′ that contains another X′ (adjunction, or a verb's second complement). Only these may stand alone under XP. */
+const recursiveBar = (n) => n.kids.length === 2 && (n.kids[0].label === n.label || n.kids[1].label === n.label);
+/** X′ with two daughters (anything but the bare [X′ X] used under adjunction). */
+const branchingBar = (n) => n.kids.length === 2;
+
+const POSS = new Set(['my', 'your', 'his', 'her', 'its', 'our', 'their', 'whose']);
+/** A possessor NP ends in 's / s' or is a possessive pronoun: [NP [NP [N Mary's]] [N house]]. */
+const isPossessor = (np) => { const w = low(lastLeaf(np).word); return /'s$|s'$/.test(w) || POSS.has(w); };
+
+/** Verbs whose PP is a complement (Table 5.5: dash/talk/refer PP_to …); after other verbs a PP is an adjunct. */
+const PPCOMP = new Set(['dash', 'dashed', 'dashes', 'talk', 'talks', 'talked', 'refer', 'refers', 'referred', 'look', 'looks', 'looked', 'listen', 'listens', 'listened', 'belong', 'belongs', 'belonged', 'depend', 'depends', 'depended', 'rely', 'relies', 'relied', 'speak', 'speaks', 'spoke', 'point', 'points', 'pointed', 'go', 'goes', 'went', 'come', 'comes', 'came', 'wait', 'waits', 'waited', 'stare', 'stared', 'laugh', 'laughed', 'apply', 'applied', 'agree', 'agreed', 'object', 'objected']);
+/** Second complement of NP–PP verbs (Table 5.5): put/place/stand NP PP_loc, give/hand/send NP PP_to, buy/cook/reserve NP PP_for. */
+const PP2 = { to: DITRANS, for: new Set(['buy', 'buys', 'bought', 'cook', 'cooks', 'cooked', 'reserve', 'reserved', 'make', 'made', 'get', 'got', 'find', 'found', 'build', 'built', 'open', 'opened', 'fix', 'fixed']) };
+/** Adjectives with a PP complement (Table 5.7: curious/glad/angry PP_about, apparent/obvious PP_to, fond/full/sick PP_of). */
+const ACOMP = new Set(['curious', 'glad', 'angry', 'apparent', 'obvious', 'fond', 'full', 'sick', 'afraid', 'proud', 'aware', 'tired', 'jealous', 'kind', 'good', 'bad', 'interested', 'happy', 'sad', 'sure', 'certain', 'close', 'similar', 'different', 'famous', 'ready', 'responsible', 'nice', 'married', 'keen', 'capable', 'worried', 'excited', 'surprised', 'scared', 'ashamed']);
+/** Prepositions that can stand without a complement (Table 5.8: near, away, down …). */
+const INTRANS_P = new Set(['near', 'away', 'down', 'up', 'out', 'off', 'inside', 'outside', 'around', 'back', 'behind', 'below', 'above', 'underneath', 'downstairs', 'upstairs', 'abroad']);
+const SPEC_ADV_BLOCK = new Set(['yesterday', 'today', 'tomorrow', 'tonight', 'now', 'soon', 'later', 'here', 'there', 'home', 'away', 'back', 'out', 'up', 'down', 'off', 'together', 'again', 'too', 'well', 'hard', 'fast', 'early', 'late']);
+const notDegree = (n) => !DEGREE.has(headWord(n));
+
+/** Is this PP a complement of the noun? Only of-PPs: the student [of physics], a map [of Oklahoma]. */
+const nComp = (pp) => pHead(pp) === 'of';
+/** Is this PP a complement of the adjective? */
+const aComp = (a, pp) => ['of', 'about', 'than'].includes(pHead(pp)) || (ACOMP.has(headWord(a)) && ['to', 'with', 'at', 'for', 'about', 'of'].includes(pHead(pp))) || (headWord(a) === 'interested' && pHead(pp) === 'in');
 
 /** Binary rules [parent, left, right, condition?(left, right)]. */
 export const BIN = [
-  // Noun phrases
-  ['NP', 'Det', 'N'], ['NP', 'Det', 'N′'], ['NP', 'NP', 'PP', (l) => firstWord(l) !== SILENT],
-  ['NP', 'PossP', 'N'], ['NP', 'PossP', 'N′'],            // [NP [PossP [NP John] [Poss 's]] [N dog]]
-  ['NP', 'NP', 'CP', (l, r) => r.kids[0].label === 'C' && isWh(r.kids[0].word)],  // relative clause: the book [CP that I read]
-  ['PossP', 'NP', 'Poss'],
-  ['NP', 'Det', 'NP', (l, r) => PREDET.has(headWord(l)) && r.kids[0] && r.kids[0].label === 'Det'], // all [the students]
-  ['N′', 'Adj', 'N'], ['N′', 'Adj', 'N′'], ['N′', 'AdjP', 'N'], ['N′', 'AdjP', 'N′'],
-  // Adjective and adverb phrases
-  ['AdjP', 'Adv', 'Adj'],                                   // very tall, not happy
-  ['AdjP', 'Adj', 'PP'], ['AdjP', 'AdjP', 'PP'],            // taller than me, afraid of dogs, very proud of her
-  ['AdvP', 'Adv', 'Adv', (l) => !notDegree(l)],             // very quickly
-  // Verb phrases
-  ['VP', 'V', 'NP', (l) => !PUT.has(headWord(l)) || headWord(l) === 'left' || headWord(l) === 'leave' || headWord(l) === 'kept' || headWord(l) === 'keep' || headWord(l) === 'set'],
-  ['V′', 'V', 'NP', (l) => DITRANS.has(headWord(l)) || PUT.has(headWord(l)) || OBJCTRL.has(headWord(l))],
-  ['VP', 'V′', 'VP', (l, r) => OBJCTRL.has(headWord(l)) && low(firstWord(r)) === 'to'], // want [him] [to leave]
-  ['V′', 'V', 'NP', (l) => BAREINF.has(headWord(l)) && !DITRANS.has(headWord(l)) && !PUT.has(headWord(l)) && !OBJCTRL.has(headWord(l))],
-  ['VP', 'V′', 'VP', (l, r) => BAREINF.has(headWord(l)) && r.kids.length === 1 && r.kids[0].label === 'V' || (BAREINF.has(headWord(l)) && r.kids[0] && r.kids[0].label === 'V' && low(firstWord(r)) !== 'to')], // let [me] [go]
-  // Small clauses: elected [SC him president], kept [SC the door open]; questions: is [SC she happy]
-  ['SC', 'NP', 'NP'], ['SC', 'NP', 'Adj'], ['SC', 'NP', 'AdjP'], ['SC', 'NP', 'PP'],
-  ['VP', 'V', 'SC', (l, r) => SCVERBS.has(headWord(l)) && r.kids[1].label !== 'PP'],
-  ['C′', 'Aux', 'SC', (l) => ['is', 'are', 'was', 'were', 'am', "'s", "'re"].includes(low(l.word))],
-  // Bare NP adverbials: plays the guitar [NP every evening]
-  ['VP', 'VP', 'NP', (l, r) => adjunctOK(l) && TEMPORAL.has(headWord(lastLeaf(r)))],
-  // Reduced relative with an -ing participle: [NP [NP the man] [VP reading a newspaper]]
-  ['NP', 'NP', 'VP', (l, r) => firstWord(l) !== SILENT && /ing$/.test(low(firstWord(r))) && r.kids[0].label !== 'Aux' && firstLeaf(r).label === 'V'],
-  ['VP', 'V′', 'NP', (l) => DITRANS.has(headWord(l))],     // gave [him] [a book]
-  ['VP', 'V′', 'PP', (l) => PUT.has(headWord(l))],         // put [the book] [on the table]
-  ['VP', 'VP', 'PP', (l) => adjunctOK(l) && notCopAdj(l) && !(l.kids.length === 2 && l.kids[0].label === 'V' && PUT.has(headWord(l)) && !['left', 'leave', 'kept', 'keep', 'set'].includes(headWord(l)))],
-  ['VP', 'Adv', 'VP', (l) => notDegree(l) && !['yesterday', 'today', 'tomorrow', 'tonight', 'now', 'soon', 'later', 'here', 'there', 'home'].includes(headWord(l))], ['VP', 'VP', 'Adv', (l, r) => notDegree(r) && adjunctOK(l)], ['VP', 'VP', 'AdvP', (l) => adjunctOK(l)],
-  ['VP', 'V', 'Adj'], ['VP', 'V', 'AdjP'],
+  // ---------- NP ----------
+  ['NP', 'Det', 'N'],                                                     // [NP a map]
+  ['NP', 'Det', 'N′', (l, r) => branchingBar(r)],                          // [NP a [N′ map [PP of Oklahoma]]]
+  ['NP', 'NP', 'N', (l) => isPossessor(l)],                               // [NP [NP the child's] [N bicycle]]
+  ['NP', 'NP', 'N′', (l, r) => isPossessor(l) && branchingBar(r)],
+  ['NP', 'N', 'PP', (l, r) => nComp(r)],                                  // [NP maps [PP of Oklahoma]]
+  ['N′', 'N', 'PP', (l, r) => nComp(r)],
+  ['N′', 'N′', 'PP', (l, r) => !nComp(r)],                                // adjunct: [N′ [N′ student of linguistics] [PP with the pink tablet]]
+  ['N′', 'AP', 'N′', (l, r) => !(r.kids.length === 2 && r.kids[0].label === 'N′')], // adjunct: [N′ [AP tall] [N′ girl]]; AP attaches below post-nominal adjuncts
+  ['N′', 'N′', 'CP', (l, r) => r.kids[0] && r.kids[0].label === 'C' && isWh(r.kids[0].word)], // relative clause
+  ['N′', 'N′', 'VP', (l, r) => /ing$/.test(low(firstWord(r))) && firstLeaf(r).label === 'V'],  // [N′ [N′ man] [VP reading a paper]]
+  ['NP', 'Det', 'NP', (l, r) => PREDET.has(low(l.word)) && r.kids[0] && r.kids[0].label === 'Det'], // [NP all [NP the students]]
+  // ---------- VP ----------
+  ['VP', 'Adv', 'V', (l) => notDegree(l) && !SPEC_ADV_BLOCK.has(low(l.word))],                       // [VP never overeat]
+  ['VP', 'Adv', 'V′', (l, r) => notDegree(l) && !SPEC_ADV_BLOCK.has(low(l.word)) && branchingBar(r)], // [VP always [V′ protect the environment]]
+  ['VP', 'V', 'NP', (l) => !PUT.has(headWord(l)) || ['left', 'leave', 'kept', 'keep', 'set'].includes(headWord(l))],
+  ['V′', 'V', 'NP'],
+  ['VP', 'V', 'AP'], ['V′', 'V', 'AP'],                                   // became [AP very angry]
+  ['VP', 'V', 'PP', (l) => PPCOMP.has(headWord(l))], ['V′', 'V', 'PP', (l) => PPCOMP.has(headWord(l))], // dashed [PP to the door]
   ['VP', 'V', 'CP', (l, r) => r.kids.length === 2 && r.kids[1].label === 'S' && (['that', 'whether', 'if'].includes(low(r.kids[0].word)) || (r.kids[0].label !== 'C' && CLAUSAL.has(headWord(l))))],
-  ['VP', 'V', 'S', (l, r) => CLAUSAL.has(headWord(l)) && !['me', 'him', 'her', 'us', 'them'].includes(headWord(r.kids[0]))],      // I think [S the dog left]
-  ['VP', 'V', 'VP', (l, r) => low(firstWord(r)) === 'to'], // want [VP to leave]
-  // Auxiliaries, infinitival "to" and copular "be"
-  ['VP', 'Aux', 'VP'], ['VP', 'Aux', 'Adj'], ['VP', 'Aux', 'AdjP'], ['VP', 'Aux', 'NP', (l) => low(l.word) !== 'to'], ['VP', 'Aux', 'PP', (l) => low(l.word) !== 'to'],
-  // Clauses
-  ['PP', 'P', 'NP'],
-  ['S', 'NP', 'VP'],
+  ['V′', 'V', 'CP', (l, r) => r.kids.length === 2 && r.kids[1].label === 'S' && ['that', 'whether', 'if'].includes(low(r.kids[0].word))],
+  ['VP', 'V', 'S', (l, r) => CLAUSAL.has(headWord(l)) && !['me', 'him', 'her', 'us', 'them'].includes(low(firstWord(r)))],
+  ['VP', 'V', 'VP', (l, r) => low(firstWord(r)) === 'to'],                // want [VP to leave]
+  ['VP', 'V', 'SC', (l, r) => SCVERBS.has(headWord(l)) && r.kids[1].label !== 'PP'],
+  // second complements and adjuncts: [V′ [V′ V NP] PP]
+  ['V′', 'V′', 'PP', (l, r) => !(l.kids.length === 1 && PPCOMP.has(headWord(l))) && !(l.kids.length === 2 && l.kids[1].label === 'AP' && aComp(l.kids[1], r))], // a PP the adjective takes stays in the AP
+  ['V′', 'V′', 'NP', (l, r) => (l.kids.length === 2 && l.kids[1].label === 'NP' && l.kids[0].label === 'V' && DITRANS.has(headWord(l))) || TEMPORAL.has(low(lastLeaf(r).word))],
+  ['V′', 'V′', 'AdvP'],
+  ['V′', 'V′', 'VP', (l, r) => l.kids.length === 2 && l.kids[1].label === 'NP' && ((OBJCTRL.has(headWord(l)) && low(firstWord(r)) === 'to') || (BAREINF.has(headWord(l)) && firstLeaf(r).label === 'V' && low(firstWord(r)) !== 'to'))],
+  // auxiliaries and infinitival to (not covered in Syntax I): [VP [Aux will] [VP …]]
+  ['VP', 'Aux', 'VP'],
+  // ---------- AP / AdvP ----------
+  ['AP', 'Deg', 'A'],                                                     // [AP quite certain]
+  ['AP', 'A', 'PP', (l, r) => aComp(l, r)],                               // [AP fond [PP of candy]]
+  ['A′', 'A', 'PP', (l, r) => aComp(l, r)],
+  ['AP', 'Deg', 'A′', (l, r) => branchingBar(r)],                          // [AP quite [A′ fond of wine]]
+  ['AdvP', 'Deg', 'Adv'],                                                 // [AdvP very quickly]
+  // ---------- PP ----------
+  ['PP', 'P', 'NP'],                                                      // [PP in [NP the house]]
+  ['PP', 'P', 'PP', (l) => ['down', 'up', 'out', 'from', 'off', 'over', 'back'].includes(low(l.word))], // down [PP into the cellar]
+  ['P′', 'P', 'NP'],
+  ['PP', 'Deg', 'P', (l, r) => INTRANS_P.has(low(r.word))],               // [PP almost in]
+  ['PP', 'Deg', 'P′', (l, r) => branchingBar(r)],                          // [PP almost [P′ in the house]]
+  // ---------- clauses ----------
+  ['S', 'NP', 'VP'],                                                      // [S [NP the student] [VP read the book]]
   ['CP', 'C', 'S', (l) => low(l.word) !== 'who'],
-  // Embedded questions: I know [CP where [S the station is]], I know [CP what [S you did]]
-  ['CP', 'Adv', 'S', (l) => ['where', 'when', 'why', 'how'].includes(low(l.word))], ['CP', 'Pro', 'S', (l) => ['what', 'who', 'whom'].includes(low(l.word))],
-  ['CP', 'C', 'VP', (l) => isWh(l.word)],                  // the man [CP who [VP left]]
-  // Adverbial clauses: [S [S we left] [CP [C when] [S she arrived]]], [S [CP because …] [S …]]
+  ['CP', 'C', 'VP', (l) => isWh(l.word)],                                 // the man [CP who [VP left]]
+  ['CP', 'AdvP', 'S', (l) => ['where', 'when', 'why', 'how'].includes(headWord(l))], // know [CP where [S the station is]]
+  ['CP', 'NP', 'S', (l) => ['what', 'who', 'whom'].includes(headWord(l))],
   ['S', 'S', 'CP', (l, r) => SUBORD.has(low(r.kids[0].word)) && !(['if', 'whether'].includes(low(r.kids[0].word)) && l.kids[1] && l.kids[1].kids.length === 1 && CLAUSAL.has(headWord(l.kids[1])))],
   ['S', 'CP', 'S', (l) => l.kids[0].label === 'C' && SUBORD.has(low(l.kids[0].word))],
-  ['S', 'Adv', 'S', (l) => !['where', 'when', 'why', 'how'].includes(headWord(l))], // Yesterday, she left.
-  // Questions: auxiliary in C. [CP [C′ [Aux did] [S you see the dog]]], [CP [NP what] [C′ [Aux did] [S you see]]]
+  ['S', 'AdvP', 'S', (l) => !['where', 'when', 'why', 'how'].includes(headWord(l))], // [S yesterday [S she left]]
+  // questions (beyond Syntax I): [CP [C′ [Aux did] [S you see it]]]
   ['C′', 'Aux', 'S', (l) => low(l.word) !== 'to'],
-  ['CP', 'NP', 'C′'], ['CP', 'Adv', 'C′'], ['CP', 'PP', 'C′'],
-  // Coordination, binarised: [NP [NP the cat] [ConjP [Conj and] [NP the dog]]]
-  ['ConjP', 'Conj', 'NP'], ['ConjP', 'Conj', 'VP'], ['ConjP', 'Conj', 'S'], ['ConjP', 'Conj', 'AdjP'], ['ConjP', 'Conj', 'Adj'],
-  ['NP', 'NP', 'ConjP'], ['VP', 'VP', 'ConjP'], ['S', 'S', 'ConjP'],
+  ['C′', 'V', 'SC', (l) => ['is', 'are', 'was', 'were', 'am', "'s", "'re"].includes(low(l.word))],
+  ['CP', 'NP', 'C′'], ['CP', 'AdvP', 'C′'], ['CP', 'PP', 'C′'],
+  ['SC', 'NP', 'NP'], ['SC', 'NP', 'AP'], ['SC', 'NP', 'PP'],
+  // coordination: constituents of the same type (coordination test): [NP [NP …] [ConjP [Conj and] [NP …]]]
+  ['ConjP', 'Conj', 'NP'], ['ConjP', 'Conj', 'VP'], ['ConjP', 'Conj', 'S'], ['ConjP', 'Conj', 'AP'], ['ConjP', 'Conj', 'PP'],
+  ['NP', 'NP', 'ConjP'], ['VP', 'VP', 'ConjP'], ['S', 'S', 'ConjP'], ['AP', 'AP', 'ConjP'], ['PP', 'PP', 'ConjP'],
 ];
 
-/** Unary rules [parent, child]. */
-export const UN = [['NP', 'N'], ['NP', 'Pro'], ['NP', 'N′'], ['VP', 'V'], ['VP', 'Aux'], ['CP', 'C′']]; // VP → Aux: the station [VP is], yes I [VP can]
+/** Unary rules [parent, child, condition?]. Order matters: bar levels before phrases. */
+export const UN = [
+  ['NP', 'N'],                                    // [NP [N Mary]], [NP [N she]]
+  ['N′', 'N'],                                    // bare N′, only usable under an adjunct
+  ['VP', 'V'],                                    // [VP [V vanished]]
+  ['V′', 'V'],
+  ['AP', 'A'],                                    // [AP [A tall]]
+  ['AdvP', 'Adv'],
+  ['PP', 'P', (c) => INTRANS_P.has(low(c.word))], // (he got) [PP down]
+  ['VP', 'Aux'],                                  // the station [VP is]
+  ['NP', 'N′', (c) => recursiveBar(c)],           // [NP [N′ [AP old] [N′ men]]]
+  ['VP', 'V′', (c) => recursiveBar(c)],           // [VP [V′ [V′ read a book] [PP in the garden]]]
+  ['CP', 'C′'],
+];
 
 const CELL_CAP = 40;
 const PARSE_CAP = 12;
@@ -100,7 +152,13 @@ export function parse(tags, words) {
     const a = cell[t.label] || (cell[t.label] = []);
     if (a.length < CELL_CAP) a.push(t);
   };
-  const unary = (cell) => UN.forEach(([l, r]) => (cell[r] || []).slice().forEach((t) => add(cell, { label: l, kids: [t] })));
+  const unary = (cell) =>
+    UN.forEach(([l, r, cond]) =>
+      (cell[r] || []).slice().forEach((t) => {
+        if (cond) { let ok = false; try { ok = cond(t); } catch { ok = false; } if (!ok) return; }
+        add(cell, { label: l, kids: [t] });
+      })
+    );
 
   for (let i = 0; i < n; i++) {
     add(C[i][i + 1], { label: tags[i], kids: [], word: words[i], col: i });
@@ -133,16 +191,21 @@ export function parse(tags, words) {
     }
   }
   const top = C[0][n];
-  const res = top.S || top.CP || top.VP || top.NP || [];
+  const res = top.S || top.CP || top.VP || top.NP || top.AP || top.PP || [];
   const seen = new Set();
-  return res
-    .filter((t) => {
-      const s = str(t);
-      if (seen.has(s)) return false;
-      seen.add(s);
-      return true;
-    })
-    .slice(0, PARSE_CAP);
+  const uniq = res.filter((t) => {
+    const s = str(t);
+    if (seen.has(s)) return false;
+    seen.add(s);
+    return true;
+  });
+  // Prefer readings where a verb's PP complement (Table 5.5) is attached to the verb, not inside its object NP.
+  const good = uniq.filter((t) => !stealsComplement(t));
+  // List the reading with the highest adjunct attachment first (the student … [with the pink tablet]).
+  const adjDepth = (t) => { let sum = 0; (function w(n, d) { if (n.kids.length === 2 && n.kids[0].label === n.label && n.label.endsWith('′')) sum += d; n.kids.forEach((k) => w(k, d + 1)); })(t, 0); return sum; };
+  const pool = good.length ? good : uniq;
+  pool.sort((x, y) => adjDepth(x) - adjDepth(y));
+  return pool.slice(0, PARSE_CAP);
 }
 
 /**
@@ -157,13 +220,14 @@ export function analyze(words, guessed, prefix = { tags: [], words: [] }) {
   if (p.length) return { tags: guessed, parses: p, changed: [] };
   const opts = words.map((w, i) => {
     const lw = w.toLowerCase();
-    let o = tagsFor(w).slice();
-    if (!LEX[lw]) o = o.concat(['N', 'V', 'Adj', 'Adv']);
+    let o = courseOptions(w).slice();
+    if (!LEX[lw]) o = o.concat(['N', 'V', 'A', 'Adv']);
     if (/ing$/.test(lw)) o.push('N');           // gerund: running is fun
-    if (o.every((t) => ['N', 'V', 'Adj', 'Adv'].includes(t))) o.push('N', 'V', 'Adj');
+    if (o.every((t) => ['N', 'V', 'A', 'Adv'].includes(t))) o.push('N', 'V', 'A');
     return [...new Set(o)].filter((t) => t !== guessed[i]);
   });
-  const idx = opts.map((o, i) => (o.length ? i : -1)).filter((i) => i >= 0);
+  const idx = opts.map((o, i) => (o.length ? i : -1)).filter((i) => i >= 0)
+    .sort((x, y) => Number(!!LEX[words[x].toLowerCase()]) - Number(!!LEX[words[y].toLowerCase()])); // unknown words first
   for (const i of idx) {
     for (const t of opts[i]) {
       const tg = guessed.slice();
@@ -191,14 +255,45 @@ export function analyze(words, guessed, prefix = { tags: [], words: [] }) {
   return { tags: guessed, parses: [], changed: [] };
 }
 
-/** Which nodes the PP attaches to, e.g. "PP attaches to VP". Empty string if there is no PP. */
+const LOC_P = new Set(['on', 'in', 'under', 'onto', 'into', 'behind', 'near', 'beside', 'above', 'below', 'over', 'at', 'inside']);
+/** Prepositions a verb takes as an extra PP complement (Table 5.5). */
+function pp2For(v) {
+  const out = new Set();
+  if (DITRANS.has(v)) out.add('to');
+  if (PP2.for.has(v)) out.add('for');
+  if (PUT.has(v)) LOC_P.forEach((p) => out.add(p));
+  if (['talk', 'talks', 'talked', 'speak', 'speaks', 'spoke'].includes(v)) out.add('about');
+  if (['open', 'opens', 'opened', 'fix', 'fixes', 'fixed'].includes(v)) { out.add('for'); out.add('with'); }
+  return out;
+}
+/** Rightmost PP adjoined inside an NP / PP chain. */
+function lastAdjunctPP(n) {
+  if (n.label === 'N′' && n.kids.length === 2 && n.kids[0].label === 'N′' && n.kids[1].label === 'PP') return n.kids[1];
+  if (!n.kids.length) return null;
+  return lastAdjunctPP(n.kids[n.kids.length - 1]);
+}
+/** Does this parse put a verb's PP complement inside the verb's NP/PP complement instead? */
+function stealsComplement(t) {
+  let bad = false;
+  (function walk(n) {
+    if (bad || !n.kids.length) return;
+    if ((n.label === 'VP' || n.label === 'V′') && n.kids.length === 2 && n.kids[0].label === 'V' && ['NP', 'PP'].includes(n.kids[1].label)) {
+      const pp = lastAdjunctPP(n.kids[1]);
+      if (pp && pp2For(low(n.kids[0].word)).has(headWord(pp))) bad = true;
+    }
+    n.kids.forEach(walk);
+  })(t);
+  return bad;
+}
+
+/** Describe the adjunct PPs of a reading: “with…” modifies giraffe (N′). Complements are not listed. Empty string if none. */
 export function describe(t) {
   const out = [];
   (function walk(n) {
-    n.kids.forEach((k) => {
-      if (k.label === 'PP') out.push('PP attaches to ' + n.label);
-      walk(k);
-    });
+    if (n.kids.length === 2 && n.kids[1].label === 'PP' && n.kids[0].label === n.label && n.label.endsWith('′')) {
+      out.push('“' + firstWord(n.kids[1]) + '…” modifies ' + headWord(n.kids[0]) + ' (' + n.label + ')');
+    }
+    n.kids.forEach(walk);
   })(t);
   return out.join(', ');
 }

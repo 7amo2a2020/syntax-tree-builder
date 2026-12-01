@@ -12,7 +12,9 @@ A practice tool for linguistics students: type a sentence, tag the words, and bu
 - **Hint** shows the next correct step, or which node to undo
 - **Check my tree** highlights wrong constituents (red dashed), wrong labels (amber) and names a missing node
 - **Show answer** runs a CKY chart parser and lists every reading; the pink arrow marks the PP attachment
-- Grammar follows introductory textbook conventions (Carnie, Tallerman, Radford): NPs with adjectives, degree words, predeterminers, numerals and possessives; PPs; auxiliaries, negation, passives and infinitival *to*; ditransitives, *put*, object control and bare infinitives (V′); small clauses (SC); *that*-clauses, relative and reduced relative clauses, adverbial clauses; yes/no, wh- and embedded questions (C′, CP); coordination; comparatives; commands with a silent subject
+- Trees follow the course slides *Syntax I* (O'Grady et al. 2017, *Contemporary Linguistics*, ch. 5): X′-schema with specifiers, complements and adjuncts, X′ left out when there is no specifier or complement, names and pronouns as N, possessives as NPs in Spec of NP, Deg as the specifier of A and P; every slide example is a test
+- Beyond the slides: auxiliaries, clauses, relative clauses, questions, small clauses, coordination and commands with a silent subject
+- Course notes panel: word categories, constituency tests, X′-schema, specifiers and complement tables
 - You tag the words yourself: **Check tags** marks each word right or wrong without giving the answer away, **Show tags** reveals them, or tick "Fill in tags for me"
 - The answer key re-tags ambiguous or unknown words automatically when the first guess gives no analysis
 - Sentences up to 20 words
@@ -33,7 +35,7 @@ npx http-server .
 npm test
 ```
 
-113 tests: parse counts and exact trees for 90+ sentences, the tagger and tokenizer, binary-branching enforcement, check feedback, hints, and that every practice sentence has an analysis.
+147 tests: every slide tree exactly, parse counts and exact trees for 90+ sentences, the tagger and tokenizer, binary-branching enforcement, check feedback, hints, and that every practice sentence has an analysis.
 
 ## Structure
 

@@ -269,3 +269,16 @@ footer.site { margin-top: 22px; color: var(--text-2); font-size: 13px; text-alig
 .chip.empty .mark { color: var(--text-2); }
 .labels-off .lab { opacity: .45; }
 @media (max-width: 640px) { .check.inline { margin-left: 0; } }
+
+/* ---------- course notes ---------- */
+.notes summary { cursor: pointer; }
+.notes summary h2 { display: inline; }
+.notes-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px 22px; margin: 12px 0; font-size: 14px; }
+.notes-grid p, .notes-grid ul { margin: 0 0 8px; }
+.notes-grid ul { padding-left: 18px; }
+.notes-grid b { font-weight: 600; }
+.schema { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 13px; background: var(--accent-soft); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; }
+.mini { border-collapse: collapse; width: 100%; font-size: 13px; margin: 6px 0 8px; }
+.mini caption { text-align: left; font-weight: 600; font-size: 12.5px; color: var(--text-2); margin-bottom: 4px; }
+.mini th, .mini td { border-bottom: 1px solid var(--border); padding: 4px 6px; text-align: left; vertical-align: top; }
+.mini th { font-weight: 600; color: var(--text-2); }

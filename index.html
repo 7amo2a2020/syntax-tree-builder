@@ -57,11 +57,11 @@
       <div class="row samples">
         <span id="tryLabel">Try:</span>
         <span class="row" role="group" aria-labelledby="tryLabel">
+          <button class="btn sm" type="button" data-s="The student read the book">the student read…</button>
+          <button class="btn sm" type="button" data-s="the student of linguistics with the pink tablet">the student of linguistics…</button>
+          <button class="btn sm" type="button" data-s="Chris put the muffler on the car">Chris put the muffler…</button>
+          <button class="btn sm" type="button" data-s="the man became very angry">became very angry</button>
           <button class="btn sm" type="button" data-s="watch the giraffe with binoculars">watch the giraffe…</button>
-          <button class="btn sm" type="button" data-s="the tall girl saw a bird with a telescope">the tall girl saw…</button>
-          <button class="btn sm" type="button" data-s="i think that the dog left">i think that…</button>
-          <button class="btn sm" type="button" data-s="the man who left was angry">the man who left…</button>
-          <button class="btn sm" type="button" data-s="she gave him a book">she gave him…</button>
         </span>
       </div>
     </div>
@@ -149,30 +149,78 @@
     </details>
   </section>
 
+  <details class="card notes">
+    <summary><h2>Course notes · Syntax I</h2></summary>
+    <div class="notes-grid">
+      <section>
+        <h3>Categories of words</h3>
+        <p><strong>Lexical</strong> (carry meaning; mostly open class): <b>N</b> noun (count/mass, common/proper), <b>V</b> verb (finite/non-finite), <b>A</b> adjective, <b>Adv</b> adverb, <b>P</b> preposition.</p>
+        <p><strong>Functional</strong> (no meaning of their own; mostly closed class): <b>Det</b> determiner (a, the, this), quantifier (some), pronoun (him; drawn as N in trees), <b>Aux</b> auxiliary (modal will, non-modal have), conjunction (coordinating and; subordinating that, whether, because), <b>Deg</b> degree word (very, quite, almost).</p>
+        <p>To find a word's category, look at its <strong>inflection</strong> (smart → smarter, but *intelligenter) and its <strong>distribution</strong> (which words it co-occurs with).</p>
+      </section>
+      <section>
+        <h3>Constituency tests</h3>
+        <p>A constituent is a part of an expression that functions as a unit. <em>The children will stop at the corner.</em></p>
+        <ul>
+          <li><strong>Substitution:</strong> <em>They</em> will stop at the corner · The children will <em>do so</em> · … stop <em>there</em>.</li>
+          <li><strong>Movement:</strong> <em>At the corner</em>, the children will stop.</li>
+          <li><strong>Coordination:</strong> <em>The children and their parents</em> will stop … · … at the corner <em>and at the crosswalk</em>.</li>
+        </ul>
+      </section>
+      <section>
+        <h3>Trees and the X′-schema</h3>
+        <p>A tree has one top node; any two nodes are related by <strong>dominance</strong> or <strong>precedence</strong>. We assume <strong>binary branching</strong> (conceptual economy; fewer parsing decisions).</p>
+        <p class="schema">XP → (Specifier) X′ &nbsp;·&nbsp; X′ → X (Complement) &nbsp;·&nbsp; X′ → X′ Adjunct</p>
+        <p>All phrases have a head, all heads can take a complement, all phrases can host an adjunct and have a specifier. X′ is left out when there is no specifier or complement.</p>
+        <table class="mini"><caption>Specifiers (Table 5.4)</caption>
+          <tr><th>Head</th><th>Specifier</th><th>Example</th></tr>
+          <tr><td>N</td><td>Det</td><td>a picture, those people</td></tr>
+          <tr><td>V</td><td>preverbal Adv</td><td>never quit, often failed</td></tr>
+          <tr><td>A, P</td><td>Deg</td><td>very smart, almost in</td></tr>
+        </table>
+      </section>
+      <section>
+        <h3>Complements vs adjuncts</h3>
+        <p><strong>Complements</strong> are obligatory and non-iterative: to put a book <em>on the shelf</em> (*to put a book), the student <em>of physics</em>. <strong>Adjuncts</strong> are optional and iterative: to read a book <em>in the garden</em>, the mouse <em>in the box</em> (<em>on the table</em>).</p>
+        <table class="mini"><caption>Verb complements (Table 5.5)</caption>
+          <tr><th>Option</th><th>Heads</th><th>Example</th></tr>
+          <tr><td>Ø</td><td>vanish, arrive, die</td><td>The rabbit vanished.</td></tr>
+          <tr><td>NP</td><td>devour, cut, prove</td><td>proved [NP the theorem]</td></tr>
+          <tr><td>AP</td><td>be, become</td><td>became [AP very angry]</td></tr>
+          <tr><td>PP<sub>to</sub></td><td>dash, talk, refer</td><td>dashed [PP to the door]</td></tr>
+          <tr><td>NP NP</td><td>tell, hand, give</td><td>handed [NP the man] [NP a map]</td></tr>
+          <tr><td>NP PP<sub>to/for/loc</sub></td><td>give, buy, put</td><td>put [NP the muffler] [PP on the car]</td></tr>
+          <tr><td>PP<sub>to</sub> PP<sub>about</sub></td><td>talk, speak</td><td>talked [PP to a doctor] [PP about Sue]</td></tr>
+        </table>
+        <p class="hint">Adjectives: fond [of wine], curious [about China]. Prepositions: (got) down, in [the house], down [into the cellar].</p>
+      </section>
+    </div>
+    <p class="hint">Source: slides “Syntax I” (Dr. Lea Fricke, Orientierungskurs Introduction to Linguistics, 25 Nov 2026); figures from O'Grady, Archibald, Aronoff &amp; Rees-Miller (2017), <em>Contemporary Linguistics</em>, 7th ed.</p>
+  </details>
+
   <details class="card help">
     <summary><h2>How it works</h2></summary>
     <ol>
       <li><strong>Type a sentence</strong> (20 words or fewer) and press Analyze, or switch to <strong>Practice</strong> for graded sentences with points and a streak.</li>
       <li><strong>Tag the words.</strong> Choose a part of speech for every word, then press <strong>Check tags</strong>: each word is marked ✓ or ✗ without giving the answer away. <strong>Show tags</strong> reveals them. Prefer to skip this step? Tick “Fill in tags for me”.</li>
-      <li><strong>Build bottom-up.</strong> Select one node and pick a label to wrap it (N → NP), or two neighbouring nodes to join them (Det + N → NP).</li>
+      <li><strong>Build bottom-up.</strong> Select one node and pick a label to wrap it (N → NP), or two neighbouring nodes to join them (Det + N → NP, N + PP → N′). Use X′ labels (N′, V′, A′, P′) when a phrase has both a specifier and a complement, or for adjunction.</li>
       <li><strong>Binary branching</strong> is enforced: every node has one or two children, never three, and only neighbours can be joined, so branches never cross.</li>
       <li><strong>Stuck?</strong> Hint shows the next correct step, or tells you which node to undo.</li>
       <li><strong>Check my tree</strong> compares your tree with every analysis. Red dashed outline: those words are not a constituent. Amber: right words, wrong label.</li>
-      <li><strong>Show answer</strong> lists all readings. For ambiguous sentences the pink arrow marks where the PP attaches.</li>
+      <li><strong>Show answer</strong> lists all readings. For ambiguous sentences the title says which word each adjunct PP modifies, and the pink arrow marks it.</li>
       <li><strong>Keyboard:</strong> Tab to a node, Enter or Space selects it, ← → move between nodes, number keys apply labels (shown on each button).</li>
     </ol>
     <h3>Conventions used</h3>
-    <p class="hint">The analyses follow the simplified phrase-structure trees of introductory syntax textbooks (Carnie, <em>Syntax: A Generative Introduction</em>; Tallerman, <em>Understanding Syntax</em>; Radford), with S instead of TP and strictly binary branching.</p>
+    <p class="hint">The trees follow the course slides (Syntax I, Introduction to Linguistics, Winter 2026/27), which take their figures from O'Grady et al. (2017), <em>Contemporary Linguistics</em>, ch. 5. Every slide example is built exactly as on the slides.</p>
     <ul class="conv">
-      <li><strong>Noun phrases:</strong> [NP [Det the] [N′ [Adj tall] [N girl]]]; degree words form AdjP: [AdjP [Adv very] [Adj tall]], [AdjP [Adv too] [Adj much]]; predeterminers: [NP [Det all] [NP the students]]; possessives: [NP [PossP [NP John] [Poss 's]] [N dog]].</li>
-      <li><strong>Verb phrases:</strong> auxiliaries, <em>to</em> and copular <em>be</em> head a VP: [VP [Aux will] [VP …]]; adjuncts attach below the auxiliary, pre-verbal adverbs above post-verbal adjuncts.</li>
-      <li><strong>Two complements</strong> use V′: [VP [V′ [V gave] [NP him]] [NP a book]], [VP [V′ [V put] [NP it]] [PP on the table]], [VP [V′ [V wants] [NP him]] [VP to leave]], [VP [V′ [V let] [NP me]] [VP go]].</li>
-      <li><strong>Small clauses</strong> (SC): elected [SC him president], kept [SC the door open].</li>
-      <li><strong>Clauses:</strong> [CP [C that] [S …]]; relative clauses adjoin to NP: [NP [NP the man] [CP [C who] [VP left]]]; reduced relatives: [NP [NP the man] [VP reading a paper]]; adverbial clauses adjoin to S: [S [S we left] [CP [C when] [S she arrived]]].</li>
-      <li><strong>Questions:</strong> the auxiliary sits in C: [CP [C′ [Aux did] [S you see it]]], [CP [NP what] [C′ [Aux did] [S you see]]], is [SC she happy]; embedded: know [CP where [S the station is]].</li>
-      <li><strong>Coordination:</strong> [NP [NP …] [ConjP [Conj and] [NP …]]]. <strong>Commands</strong> can take a silent subject ∅ (you), so the root is S rather than VP.</li>
+      <li><strong>X′-schema:</strong> XP → (Specifier) X′, X′ → X (Complement), binary branching. The X′ level is left out when there is no specifier or no complement: [NP [Det a] [N map]], [VP [V eat] [NP candy]], [NP a [N′ [N map] [PP of Oklahoma]]].</li>
+      <li><strong>Specifiers:</strong> Det for N; a preverbal adverb for V: [VP [Adv always] [V′ protect the environment]]; Deg for A and P: [AP [Deg quite] [A′ fond of wine]], [PP [Deg almost] [P′ in the house]].</li>
+      <li><strong>Names and pronouns are N:</strong> [NP [N Mary]], [NP [N she]]. <strong>Possessives</strong> are NPs in the specifier of NP: [NP [NP the child's] [N bicycle]], [NP [NP [N his]] [N car]].</li>
+      <li><strong>Complements</strong> (obligatory, non-iterative) are sisters of the head: the student [of physics], put [the muffler] [on the car], fond [of wine]. <strong>Adjuncts</strong> (optional, iterative) are sisters of X′: [N′ [N′ student of linguistics] [PP with the pink tablet]], [V′ [V′ read a book] [PP in the garden]]. Adjectives before a noun are adjuncts: [N′ [AP tall] [N′ girl]].</li>
+      <li><strong>Two complements</strong> stack inside V′: [V′ [V′ [V put] [NP the muffler]] [PP on the car]], [V′ [V′ handed the man] [NP a map]].</li>
+      <li><strong>Sentence:</strong> [S NP VP], as on slide 9.</li>
     </ul>
-    <p class="hint">Not covered yet: correlatives (<em>the more…the more</em>), clefts, inversion for emphasis, and some idioms and phrasal verbs (treated as verb + PP). If a sentence gets no analysis, check the tags first.</p>
+    <p class="hint"><strong>Beyond Syntax I</strong> (not on these slides; the tool uses simple placeholders until your course covers them): auxiliaries [VP [Aux will] [VP …]], clauses [CP [C that] [S …]], relative clauses as N′ adjuncts, questions with C′, small clauses (SC), coordination [XP [XP …] [ConjP [Conj and] [XP …]]], and a silent subject ∅ for commands.</p>
   </details>
 </main>
 

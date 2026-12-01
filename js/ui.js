@@ -13,11 +13,14 @@ const SCORE_KEY = 'syntax-tree-builder:score';
 const SAMPLE = 'watch the giraffe with binoculars';
 
 const NAMES = {
-  S: 'sentence', NP: 'noun phrase', VP: 'verb phrase', PP: 'prepositional phrase', 'N′': 'N-bar (adjective + noun)',
-  'V′': 'V-bar (verb + first object)', AdjP: 'adjective phrase', AdvP: 'adverb phrase', CP: 'complementizer phrase (clause)',
-  ConjP: 'conjunction phrase', PossP: 'possessor phrase', 'C′': 'C-bar (auxiliary in C + clause)', SC: 'small clause (him president, she happy)',
-  N: 'noun', V: 'verb', Det: 'determiner', Adj: 'adjective', Adv: 'adverb', P: 'preposition', Pro: 'pronoun',
-  Aux: 'auxiliary, infinitival to', Conj: 'conjunction', C: 'complementizer (that, who, which)', Poss: "possessive 's",
+  S: 'sentence', NP: 'noun phrase', VP: 'verb phrase', AP: 'adjective phrase', PP: 'prepositional phrase', AdvP: 'adverb phrase',
+  'N′': 'N-bar: N + complement, or N′ + adjunct', 'V′': 'V-bar: V + complement, or V′ + adjunct',
+  'A′': 'A-bar: A + complement', 'P′': 'P-bar: P + complement',
+  CP: 'clause introduced by a subordinating conjunction', ConjP: 'conjunction + conjunct (coordination)',
+  'C′': 'C-bar: fronted auxiliary + clause (questions)', SC: 'small clause (elected [him president])',
+  N: 'noun (also names and pronouns)', V: 'verb', A: 'adjective', Adv: 'adverb', P: 'preposition', Det: 'determiner (a, the, this, some)',
+  Deg: 'degree word (very, quite, almost, too)', Aux: 'auxiliary (will, have, be; infinitival to)', Conj: 'coordinating conjunction (and, or, but)',
+  C: 'subordinating conjunction (that, whether, because, who)',
 };
 
 let base = [];        // [{text, pos}] the user's words
@@ -38,7 +41,7 @@ const left = () => base.filter((t) => !t.pos).length;
 
 // practice state
 let mode = 'free';
-let level = 'easy';
+let level = 'slides';
 let round = null;     // { sentence, hints, revealed, solved }
 let score = { pts: 0, streak: 0, solved: 0 };
 
@@ -321,9 +324,9 @@ function showAns() {
   const d = describe(t);
   $('ansT').textContent = (p.length > 1 ? 'Reading ' + (ai + 1) + ' of ' + p.length : 'Answer') + (d ? ' · ' + d : '');
   $('ansN').textContent = p.length > 1
-    ? 'This sentence is ambiguous.' + (d ? ' The pink arrow marks where the PP attaches.' : '') + ' Use ‹ › to compare the readings.'
+    ? 'This sentence is ambiguous.' + (d ? ' The pink arrow marks the adjunct PP.' : '') + ' Use ‹ › to compare the readings.'
     : '';
-  const r = renderTree({ words: words(), roots: [t], markerId: 'ar2', highlight: (_, k) => k.label === 'PP' });
+  const r = renderTree({ words: words(), roots: [t], markerId: 'ar2', highlight: (p, k) => k.label === 'PP' && p.kids[0].label === p.label && p.label.endsWith('′') });
   const svg = $('ansSvg');
   sizeSvg(svg, r);
   svg.setAttribute('aria-label', 'Correct tree: ' + brackets(t));
@@ -461,7 +464,7 @@ async function doExport(kind, src) {
     note((await copyText(text)) ? name + ' copied.' : 'Could not copy automatically. Here it is: ' + text);
     return;
   }
-  const svgText = standaloneSvg({ words: words(), roots, markerId: 'ax', highlight: src === 'answer' ? (_, k) => k.label === 'PP' : null });
+  const svgText = standaloneSvg({ words: words(), roots, markerId: 'ax', highlight: src === 'answer' ? (p, k) => k.label === 'PP' && p.kids[0].label === p.label && p.label.endsWith('′') : null });
   const m = svgText.match(/width="([\d.]+)" height="([\d.]+)"/);
   const fname = 'syntax-tree-' + base.slice(0, 4).map((t) => t.text.toLowerCase().replace(/[^a-z0-9]/g, '')).join('-');
   if (kind === 'svg') {

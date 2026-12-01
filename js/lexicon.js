@@ -2,19 +2,19 @@
 
 /** Category colours: phrase labels are pale, lexical tags a deeper tint of the same hue. */
 export const COL = {
-  S: '#C9C3F2', NP: '#F6C6D8', 'N′': '#E9C9A7', VP: '#FAD9A1', 'V′': '#F5E2BF', PP: '#BFE3B4',
-  AdjP: '#FFD9CC', AdvP: '#D6D3CA', CP: '#E6E0A8', 'C′': '#EFEBC4', SC: '#D9EFD0', ConjP: '#D3E3F7', PossP: '#EBD3F5',
-  Det: '#E2B8F5', N: '#F2A9C6', V: '#F8C77A', P: '#A6D79A', Adj: '#F7A58F',
-  Adv: '#BDBAAE', Pro: '#F7A0C0', Aux: '#E9C46A', Conj: '#A9C8EE', C: '#D4CC7A', Poss: '#D7A8E8',
+  S: '#C9C3F2', NP: '#F6C6D8', 'N′': '#E9C9A7', VP: '#FAD9A1', 'V′': '#F5E2BF', PP: '#BFE3B4', 'P′': '#D8EFD1',
+  AP: '#FFD9CC', 'A′': '#FBE6DD', AdvP: '#D6D3CA', CP: '#E6E0A8', 'C′': '#EFEBC4', ConjP: '#D3E3F7', SC: '#D9EFD0',
+  Det: '#E2B8F5', N: '#F2A9C6', V: '#F8C77A', P: '#A6D79A', A: '#F7A58F', Adv: '#BDBAAE', Deg: '#CDB79E',
+  Aux: '#E9C46A', Conj: '#A9C8EE', C: '#D4CC7A',
 };
 
 /** Phrase labels offered as buttons in the builder, most common first. */
-export const LABELS = ['S', 'NP', 'VP', 'PP', 'N′', 'AdjP', 'AdvP', 'CP', 'ConjP', 'PossP', 'V′', 'C′', 'SC'];
+export const LABELS = ['S', 'NP', 'VP', 'AP', 'PP', 'AdvP', 'N′', 'V′', 'A′', 'P′', 'CP', 'ConjP', 'C′', 'SC'];
 /** Keyboard shortcut for each label, same order. */
-export const LABEL_KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-', '=', '['];
+export const LABEL_KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-', '=', '[', ']'];
 
 /** Part-of-speech tags offered in each word's dropdown. */
-export const POSL = ['N', 'V', 'Det', 'Adj', 'Adv', 'P', 'Pro', 'Aux', 'Conj', 'C', 'Poss'];
+export const POSL = ['N', 'V', 'A', 'Adv', 'P', 'Det', 'Deg', 'Aux', 'Conj', 'C'];
 
 /** Silent subject token used for commands. */
 export const SILENT = '∅';
@@ -52,11 +52,11 @@ const VERBS = 'watch look love like kick visit follow push open sleep walk laugh
 // Irregular verb forms.
 const IRREG = 'see sees saw seen seeing eat eats ate eaten eating read reads reading hit hits hitting feed feeds fed feeding find finds found finding take takes took taken taking make makes made making write writes wrote written writing hear hears heard hearing run runs ran running sing sings sang sung singing give gives gave given giving put puts putting think thinks thought thinking know knows knew known knowing say says said saying go goes went gone going come comes came coming get gets got gotten getting sit sits sat sitting stand stands stood standing leave leaves left leaving bite bites bit bitten biting buy buys bought buying drink drinks drank drunk drinking fly flies flew flown flying swim swims swam swum swimming drive drives drove driven driving ride rides rode ridden riding speak speaks spoke spoken speaking break breaks broke broken breaking choose chooses chose chosen choosing forget forgets forgot forgotten forgetting begin begins began begun beginning tell tells told telling bring brings brought bringing teach teaches taught teaching catch catches caught catching fight fights fought fighting send sends sent sending spend spends spent spending build builds built building lose loses lost losing win wins won winning meet meets met meeting keep keeps kept keeping sleep sleeps slept feel feels felt feeling lend lends lent sell sells sold selling throw throws threw thrown throwing grow grows grew grown growing draw draws drew drawn drawing wear wears wore worn wearing tear tears tore torn steal steals stole stolen stealing fall falls fell fallen falling hold holds held holding understand understands understood lie lies lay lain lying lay lays laid laying set sets setting shut shuts shutting cut cuts cutting let lets letting hurt hurts hurting cost costs pay pays paid paying mean means meant meaning hide hides hid hidden hiding shake shakes shook shaken shaking wake wakes woke woken waking blow blows blew blown blowing freeze freezes froze frozen dig digs dug digging hang hangs hung stick sticks stuck sticking shoot shoots shot shooting feed fed bleed bled lead leads led leading light lights lit sweep swept weep wept creep crept seek sought ring rang rung sink sank sunk drink drank shine shone become becomes became becoming forgive forgave forgiven rise rose risen arise arose';
 
-const NOUNS = 'giraffe binoculars telescope dog cat man woman girl boy child bird house park garden book table tree hill hat car bike friend teacher student mouse horse cow fish apple ball door window city street river bridge room kitchen morning camera elephant zebra lion monkey zoo picture letter song sandwich soup rain mat chair box cup key duck doctor sister brother mother father baby milk cake net postman president professor homework mountain game school office shop store water coffee tea bread food lunch dinner breakfast pizza phone computer paper pen pencil bag bed floor wall roof garden flower grass sky sun moon star night day week year time week money word story idea question answer problem class lesson language linguist sentence student family people police army bus train plane boat ship road town village country world forest beach sea lake island field farm farmer king queen prince princess knight dragon castle cookie chocolate banana orange egg cheese meat rice salad juice wine beer bottle glass plate knife fork spoon nurse lawyer judge artist singer writer poet player team club party concert film movie music guitar piano drum dress shirt shoe coat jacket cat kitten puppy rabbit snake frog bear wolf fox tiger sheep pig chicken goat bee spider ant butterfly whale shark dolphin box gift present toy doll window desk board map clock watch picture photo letter email message news report museum library hospital church restaurant hotel airport station market bank cinema theatre office factory university college classroom neighbour neighbor uncle aunt cousin grandmother grandfather daughter son husband wife girlfriend boyfriend guest boss manager worker driver pilot soldier thief cook baker chef scientist engineer secretary officer captain detective guard waiter waitress customer audience crowd group couple kid kids milk honey sugar salt butter oil soap towel blanket pillow mirror lamp candle umbrella ticket passport card note gift jar basket bucket rope stone rock sand mud ice snow wind storm cloud fire smoke truth lie joke secret plan rule law game match goal point score page chapter poem novel article magazine newspaper painting statue song voice noise sound';
+const NOUNS = 'bicycle muffler crowbar diploma theorem rabbit corner crosswalk tablet sofa physics linguistics health office coin magazine gym partner candy cellar ice-cream parent oklahoma environment giraffe binoculars telescope dog cat man woman girl boy child bird house park garden book table tree hill hat car bike friend teacher student mouse horse cow fish apple ball door window city street river bridge room kitchen morning camera elephant zebra lion monkey zoo picture letter song sandwich soup rain mat chair box cup key duck doctor sister brother mother father baby milk cake net postman president professor homework mountain game school office shop store water coffee tea bread food lunch dinner breakfast pizza phone computer paper pen pencil bag bed floor wall roof garden flower grass sky sun moon star night day week year time week money word story idea question answer problem class lesson language linguist sentence student family people police army bus train plane boat ship road town village country world forest beach sea lake island field farm farmer king queen prince princess knight dragon castle cookie chocolate banana orange egg cheese meat rice salad juice wine beer bottle glass plate knife fork spoon nurse lawyer judge artist singer writer poet player team club party concert film movie music guitar piano drum dress shirt shoe coat jacket cat kitten puppy rabbit snake frog bear wolf fox tiger sheep pig chicken goat bee spider ant butterfly whale shark dolphin box gift present toy doll window desk board map clock watch picture photo letter email message news report museum library hospital church restaurant hotel airport station market bank cinema theatre office factory university college classroom neighbour neighbor uncle aunt cousin grandmother grandfather daughter son husband wife girlfriend boyfriend guest boss manager worker driver pilot soldier thief cook baker chef scientist engineer secretary officer captain detective guard waiter waitress customer audience crowd group couple kid kids milk honey sugar salt butter oil soap towel blanket pillow mirror lamp candle umbrella ticket passport card note gift jar basket bucket rope stone rock sand mud ice snow wind storm cloud fire smoke truth lie joke secret plan rule law game match goal point score page chapter poem novel article magazine newspaper painting statue song voice noise sound';
 
 const PLURAL_IRREG = 'children men women mice people feet teeth geese sheep fish deer';
 
-const ADJ = 'big small tall short old young red blue green happy sad quick slow fast little large tiny beautiful ugly new good bad hungry angry brown black white yellow long funny clever lazy nice kind rich poor hot cold warm cool dark bright clean dirty easy hard difficult simple strong weak heavy light loud quiet soft wet dry full empty fresh sweet sour bitter brave shy proud tired sleepy sick ill busy free famous strange smart stupid silly crazy gentle friendly polite rude honest wise lucky careful careless dangerous safe expensive cheap pretty handsome lovely wonderful terrible awful excellent great huge enormous fat thin round square deep shallow wide narrow high low early late important interesting boring exciting scary afraid alone alive dead ready sure true false real fine cute naughty noisy calm wild hairy fluffy golden wooden purple pink grey gray orange silver modern ancient whole same different other next last first second third favourite favorite';
+const ADJ = 'intelligent elegant important brilliant patient independent confident excellent different arrogant pleasant famous delicious fond certain apparent obvious curious glad full sick pink big small tall short old young red blue green happy sad quick slow fast little large tiny beautiful ugly new good bad hungry angry brown black white yellow long funny clever lazy nice kind rich poor hot cold warm cool dark bright clean dirty easy hard difficult simple strong weak heavy light loud quiet soft wet dry full empty fresh sweet sour bitter brave shy proud tired sleepy sick ill busy free famous strange smart stupid silly crazy gentle friendly polite rude honest wise lucky careful careless dangerous safe expensive cheap pretty handsome lovely wonderful terrible awful excellent great huge enormous fat thin round square deep shallow wide narrow high low early late important interesting boring exciting scary afraid alone alive dead ready sure true false real fine cute naughty noisy calm wild hairy fluffy golden wooden purple pink grey gray orange silver modern ancient whole same different other next last first second third favourite favorite';
 
 const ADV = 'quickly slowly quietly happily carefully often always never very really loudly suddenly silently today tomorrow yesterday now soon later then here there not n\'t also too quite rather extremely almost already still yet again sometimes usually rarely seldom badly well hard fast early late together away home everywhere somewhere outside inside upstairs downstairs abroad recently finally probably certainly maybe perhaps nearly just only even ever tonight forever twice once gently kindly sadly angrily easily nicely politely proudly bravely eagerly fairly incredibly pretty';
 
@@ -135,6 +135,7 @@ add('Pro', 'this that these those mine yours hers ours theirs');
 add('N', 'english arabic german french spanish italian chinese japanese russian turkish evening morning night meeting building wedding painting feeling beginning ending ceiling king ring string thing nothing something everything anything spring');
 VERBS.split(/\s+/).filter(Boolean).forEach((v) => inflectVerb(v).forEach((f) => addOne('V', f)));
 add('V', IRREG);
+add('V', 'do does did done doing have has had having');
 add('N', NAMES);
 NOUNS.split(/\s+/).filter(Boolean).forEach((n) => { addOne('N', n); addOne('N', pluralNoun(n)); });
 add('N', PLURAL_IRREG);
@@ -149,6 +150,7 @@ export const isName = (w) => NAME_SET.has(w.toLowerCase());
 /** Possible tags for a word, default first. Unknown words are guessed from their form. */
 export function tagsFor(word) {
   const lw = word.toLowerCase();
+  if (/'s$|s'$/.test(lw) && lw.length > 2) return ['N'];   // Mary's, the child's, the students'
   if (LEX[lw]) return LEX[lw];
   // inflected forms of known words
   const stems = [];
@@ -168,7 +170,7 @@ export function tagsFor(word) {
 const known = (w) => !!LEX[w.toLowerCase()];
 
 /** Guess one tag per word, using context rules for words with several tags. */
-export function guess(words) {
+function guessRaw(words) {
   const tags = [];
   const lw = words.map((w) => w.toLowerCase());
   const opts = words.map(tagsFor);
@@ -244,7 +246,7 @@ export function guess(words) {
         // like: "I like tea" V ; "like a bird" P
         t = prev === 'Pro' || prev === 'N' || prev === 'Aux' || prev === 'Adv' ? 'V' : 'P';
       }
-    } else if (!known(word) && t === 'N' && (prev === 'Pro' || prev === 'Aux') && !/(ed|ing)$/.test(word)) {
+    } else if (!known(word) && t === 'N' && (prev === 'Pro' || prev === 'Aux' || (prev === 'Adv' && ['Pro', 'N'].includes(tags[i - 2]))) && !/(ed|ing)$/.test(word)) {
       // unknown word right after a subject pronoun or an auxiliary is most likely a verb
       t = 'V';
     }
@@ -253,12 +255,62 @@ export function guess(words) {
   // A clause needs a verb: if none was found, make the first unknown noun after a subject a verb.
   if (!tags.includes('V') && !tags.includes('Aux') && words.length > 1) {
     for (let i = 1; i < words.length; i++) {
-      if (tags[i] === 'N' && !known(lw[i]) && (tags[i - 1] === 'N' || tags[i - 1] === 'Pro')) {
+      if (tags[i] === 'N' && !known(lw[i]) && (tags[i - 1] === 'N' || tags[i - 1] === 'Pro') && !/'s$|s'$/.test(lw[i - 1])) {
         tags[i] = 'V';
         break;
       }
     }
   }
+  return tags;
+}
+
+const CLITIC_S = new Set(['he', 'she', 'it', 'that', 'there', 'what', 'who', 'where', 'here', 'how', 'let']);
+const POSS_PRON = new Set(['my', 'your', 'his', 'her', 'its', 'our', 'their', 'whose']);
+const BE = new Set(['is', 'are', 'was', 'were', 'am', 'be', 'been', 'being', "'s", "'re", "'m"]);
+const DEG_WORDS = new Set([...DEGREE, 'almost', 'more', 'less', 'most', 'least', 'not', "n't", 'how']);
+
+/** Map one internal tag to the course's tag set (Syntax I): pronouns and possessives → N, Adj → A. */
+const INTRANS_P = new Set(['near', 'away', 'down', 'up', 'out', 'off', 'inside', 'outside', 'around', 'back', 'over', 'behind', 'below', 'above', 'along']);
+function toCourseTag(t, w) {
+  if (t === 'Pro' || t === 'Poss') return 'N';
+  if (t === 'Adv' && INTRANS_P.has(w)) return 'P';          // (he got) [PP down] — Table 5.8
+  if (t === 'Adj') return 'A';
+  if (t === 'Det' && POSS_PRON.has(w)) return 'N';
+  return t;
+}
+
+/** The course tags a word can take, default first. */
+export function courseOptions(word) {
+  const lw = word.toLowerCase();
+  const o = tagsFor(word).map((t) => toCourseTag(t, lw));
+  if (DEG_WORDS.has(lw)) o.push('Deg', 'Adv');
+  if (BE.has(lw)) o.push('V');
+  return [...new Set(o)];
+}
+
+/** Guess course tags: run the context rules, then apply the course conventions. */
+export function guess(words) {
+  const raw = guessRaw(words);
+  const lw = words.map((w) => w.toLowerCase());
+  const tags = raw.map((t, i) => toCourseTag(t, lw[i]));
+  const modifiable = (i) => tags[i] === 'A' || tags[i] === 'Adv' || tags[i] === 'P';
+  // an unknown word after a degree word is an adjective: very [A intelligent]
+  tags.forEach((t, i) => {
+    if (i > 0 && DEG_WORDS.has(lw[i - 1]) && !['not', "n't", 'how', 'more', 'most'].includes(lw[i - 1]) && t === 'N' && !LEX[lw[i]]) tags[i] = 'A';
+  });
+  tags.forEach((t, i) => {
+    // degree words specify A, Adv or P: [AP very tall], [AdvP very quickly], [PP almost in]
+    if ((t === 'Adv' || t === 'Det') && DEG_WORDS.has(lw[i]) && lw[i] !== 'not' && lw[i] !== "n't" && modifiable(i + 1)) tags[i] = 'Deg';
+  });
+  // be + complement is the main verb (is/became [AP angry]); be + verb is an auxiliary (is reading)
+  tags.forEach((t, i) => {
+    if (t !== 'Aux' || !BE.has(lw[i])) return;
+    let j = i + 1;
+    while (lw[j] === 'not' || lw[j] === "n't" || tags[j] === 'Adv' && tags[j + 1] === 'V') j++;
+    if (tags[j] !== 'V' && tags[j] !== undefined) tags[i] = 'V';
+  });
+  // "not" before an adjective: [AP [Deg not] [A happy]]
+  tags.forEach((t, i) => { if ((lw[i] === 'not' || lw[i] === "n't") && tags[i + 1] === 'A') tags[i] = 'Deg'; });
   return tags;
 }
 
@@ -277,10 +329,11 @@ export function tokenize(sentence) {
       else if (lw === "won't") out.push(w[0] + 'ill', "n't");
       else if (lw === "shan't") out.push(w.slice(0, 3) + 'll', "n't");
       else if (/n't$/.test(lw)) out.push(w.slice(0, -3), "n't");
-      else if (/'(s|re|m|ve|ll|d)$/.test(lw)) {
+      else if (/'(re|m|ve|ll|d)$/.test(lw) || (/'s$/.test(lw) && CLITIC_S.has(lw.slice(0, -2)))) {
+        // she's = she is ; it's, that's, there's … ; John's stays one word (a possessive N)
         const k = lw.lastIndexOf("'");
         out.push(w.slice(0, k), w.slice(k));
-      } else if (/s'$/.test(lw)) out.push(w.slice(0, -1), "'");
+      }
       else out.push(w);
     });
   return out.filter(Boolean);
