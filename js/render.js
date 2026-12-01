@@ -26,7 +26,7 @@ function wordsOf(n) {
  * @returns {{markup:string, width:number, height:number, colW:number}}
  */
 export function renderTree(o) {
-  const { words, roots, markerId, highlight, selected = [], marks, interactive = false, lineColor = 'var(--line)' } = o;
+  const { words, roots, markerId, highlight, selected = [], marks, interactive = false, lineColor = 'var(--line)', hinted = [] } = o;
   const ws = words.map(display);
   const n = ws.length;
   const ww = ws.map((w) => Math.max(46, w.length * 8.6 + 24));
@@ -76,7 +76,7 @@ export function renderTree(o) {
     const mark = marks && marks.get(nd);
     const isRoot = interactive && roots.includes(nd);
     const attrs = isRoot
-      ? ' class="node" data-id="' + nd.id + '" tabindex="0" role="button" aria-pressed="' + isSel + '" aria-label="' + esc(nd.label + ' over “' + wordsOf(nd) + '”' + (isSel ? ', selected' : '')) + '"'
+      ? ' class="node' + (hinted.includes(nd.id) ? ' hinted' : '') + '" data-id="' + nd.id + '" tabindex="0" role="button" aria-pressed="' + isSel + '" aria-label="' + esc(nd.label + ' over “' + wordsOf(nd) + '”' + (isSel ? ', selected' : '')) + '"'
       : '';
     let stroke = 'rgba(0,0,0,.28)';
     let sw = 0.8;

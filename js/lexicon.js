@@ -2,67 +2,237 @@
 
 /** Category colours: phrase labels are pale, lexical tags a deeper tint of the same hue. */
 export const COL = {
-  S: '#C9C3F2', NP: '#F6C6D8', 'N′': '#E9C9A7', VP: '#FAD9A1', PP: '#BFE3B4',
-  AdjP: '#FFD9CC', AdvP: '#D6D3CA', ConjP: '#D3E3F7',
+  S: '#C9C3F2', NP: '#F6C6D8', 'N′': '#E9C9A7', VP: '#FAD9A1', 'V′': '#F5E2BF', PP: '#BFE3B4',
+  AdjP: '#FFD9CC', AdvP: '#D6D3CA', CP: '#E6E0A8', ConjP: '#D3E3F7', PossP: '#EBD3F5',
   Det: '#E2B8F5', N: '#F2A9C6', V: '#F8C77A', P: '#A6D79A', Adj: '#F7A58F',
-  Adv: '#BDBAAE', Pro: '#F7A0C0', Aux: '#E9C46A', Conj: '#A9C8EE',
+  Adv: '#BDBAAE', Pro: '#F7A0C0', Aux: '#E9C46A', Conj: '#A9C8EE', C: '#D4CC7A', Poss: '#D7A8E8',
 };
 
-/** Phrase labels offered as buttons in the builder. */
-export const LABELS = ['S', 'NP', 'VP', 'PP', 'N′', 'AdjP', 'AdvP', 'ConjP'];
+/** Phrase labels offered as buttons in the builder, most common first. */
+export const LABELS = ['S', 'NP', 'VP', 'PP', 'N′', 'AdjP', 'AdvP', 'CP', 'ConjP', 'PossP', 'V′'];
+/** Keyboard shortcut for each label, same order. */
+export const LABEL_KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-'];
 
 /** Part-of-speech tags offered in each word's dropdown. */
-export const POSL = ['N', 'V', 'Det', 'Adj', 'Adv', 'P', 'Pro', 'Aux', 'Conj'];
+export const POSL = ['N', 'V', 'Det', 'Adj', 'Adv', 'P', 'Pro', 'Aux', 'Conj', 'C', 'Poss'];
 
 /** Silent subject token used for commands. */
 export const SILENT = '∅';
 
+// ---------------------------------------------------------------- word lists
+
+/** Degree words: modify adjectives and adverbs (very tall), never a whole VP. */
+export const DEGREE = new Set(['very', 'too', 'so', 'quite', 'rather', 'extremely', 'pretty', 'fairly', 'incredibly', 'really']);
+/** Verbs that take two objects (gave him a book). */
+export const DITRANS = new Set(['give', 'gives', 'gave', 'given', 'giving', 'send', 'sends', 'sent', 'sending', 'show', 'shows', 'showed', 'shown', 'showing', 'tell', 'tells', 'told', 'telling', 'offer', 'offers', 'offered', 'bring', 'brings', 'brought', 'buy', 'buys', 'bought', 'teach', 'teaches', 'taught', 'lend', 'lends', 'lent', 'hand', 'hands', 'handed', 'pass', 'passed', 'sell', 'sells', 'sold', 'owe', 'owes', 'owed', 'promise', 'promised', 'ask', 'asked', 'pay', 'paid', 'throw', 'threw', 'cook', 'cooked', 'make', 'made', 'write', 'wrote', 'read', 'find', 'found']);
+/** Verbs that need an object and a location (put the book on the table). */
+export const PUT = new Set(['put', 'puts', 'putting', 'place', 'places', 'placed', 'placing', 'set', 'sets', 'setting', 'lay', 'lays', 'laid', 'stuck', 'hung', 'keep', 'kept', 'leave', 'leaves', 'left', 'store', 'stored']);
+/** Verbs that take a clause (I think the dog left / I think that the dog left). */
+export const CLAUSAL = new Set(['think', 'thinks', 'thought', 'know', 'knows', 'knew', 'known', 'say', 'says', 'said', 'believe', 'believes', 'believed', 'hope', 'hopes', 'hoped', 'guess', 'guessed', 'feel', 'feels', 'felt', 'claim', 'claims', 'claimed', 'suspect', 'suspected', 'realise', 'realised', 'realize', 'realized', 'suppose', 'supposed', 'doubt', 'doubted', 'wonder', 'wondered', 'notice', 'noticed', 'hear', 'heard', 'see', 'saw', 'forget', 'forgot', 'remember', 'remembered', 'admit', 'admitted', 'announce', 'announced', 'tell', 'told', 'mean', 'meant', 'decide', 'decided', 'expect', 'expected', 'imagine', 'imagined', 'insist', 'insisted', 'learn', 'learned', 'agree', 'agreed', 'promise', 'promised', 'show', 'showed', 'prove', 'proved', 'fear', 'feared', 'assume', 'assumed', 'understand', 'understood', 'explain', 'explained', 'report', 'reported']);
+/** Wh-words that can introduce a relative clause with a subject gap (the man who left). */
+const WH = new Set(['who', 'which', 'whom', 'that', 'whose']);
+
+const NAMES = 'john mary sam bill sue tom anna peter paul lisa kim alex ali ahmed sara sarah mohamed muhammad omar hana max emma noah liam olivia sophia james david michael chris jane bob alice fatima layla yusuf leo mia ben lucy jack kate susan robert linda maria hans anne lena felix chomsky';
+
+// Regular verbs (base form); inflections are generated.
+const VERBS = 'watch look love like kick visit follow push open sleep walk laugh arrive smile chase paint play help call work cook dance jump talk walk climb kiss miss hug want need start stop wait listen answer ask carry cry try study enjoy order clean close fill finish wash wish touch reach turn learn return travel jog move live hate dress share smell taste shout scream whisper borrow change check collect count cover decide deliver destroy enter explain fix happen hope hurry invite join kill knock land lick mark marry mention notice pick plan plant pull rain remember rescue roll rush save scratch search ski sneeze stay steal stare stuff surprise thank tie trust use visit warn water wave wonder yell agree allow annoy appear arrange attack attend avoid bake bark believe boil bounce brush burn chew clap cough crash cross drop dry escape fail fear film float fold greet grab guess hammer hand heat hunt jail kneel last lift load lock mend nod obey own paste pat pause perform phone pray prefer press print promise protect punch race reply report rob rub scrub shave sign ski slip smash snow sniff solve spell spill spray squeeze stamp step stir suggest test text tickle trap trip type unlock vanish wander watch weigh whistle wink wipe wrap yawn zip accept admire admit adopt advise afford bathe beg behave blink block bomb book bow box breathe bump calculate camp chop claim coach compare complain confess connect consider contain continue copy correct crawl cure cycle damage dare deceive delay depend describe desert deserve develop disagree disappear discover dislike divide doubt drag drown earn educate employ empty encourage end entertain examine excite excuse exercise exist expand expect explode fancy fax fetch fit flash flood flow flower fool force form frighten gather gaze glow glue grate grease grin grip groan guarantee guard guide hang harm hate haunt head heap hook hop hover hum identify ignore imagine impress improve include increase inform inject injure instruct intend interest interfere interrupt introduce invent irritate itch jam jog joke judge juggle kneel label lean level license lighten like list man manage march match matter measure melt memorise milk mine mix moan moor mourn mug multiply murder nail name nest note number obtain occur offend offer open overflow pack paddle park part pass pedal peel peep permit pinch place plant please plug point poke polish pop possess post pour practise precede preach pretend prevent prick produce program provide pump puncture punish queue question raise realise receive recognise record reduce reflect refuse regret reign reject rejoice relax release rely remain remind remove repair repeat replace request retire rhyme rinse risk rock rot ruin rule sack sail satisfy scare scold scorch scrape screw seal settle shelter shiver shock shop signal sin sip skip slap slow smoke snatch snore soothe sound spare spark sparkle spoil spot sprout squash squeak squeal stain start step stitch strap strengthen strip stroke suck suffer suit supply support suppose surround suspect suspend switch tame tap tease telephone tempt terrify thaw tick time tip tour tow trace trade train transport treat tremble trot trouble tug tumble twist undress unfasten unite unpack untidy vanish wail wait warm wash waste wave whip whirl wobble wreck wriggle x-ray yawn zoom';
+
+// Irregular verb forms.
+const IRREG = 'see sees saw seen seeing eat eats ate eaten eating read reads reading hit hits hitting feed feeds fed feeding find finds found finding take takes took taken taking make makes made making write writes wrote written writing hear hears heard hearing run runs ran running sing sings sang sung singing give gives gave given giving put puts putting think thinks thought thinking know knows knew known knowing say says said saying go goes went gone going come comes came coming get gets got gotten getting sit sits sat sitting stand stands stood standing leave leaves left leaving bite bites bit bitten biting buy buys bought buying drink drinks drank drunk drinking fly flies flew flown flying swim swims swam swum swimming drive drives drove driven driving ride rides rode ridden riding speak speaks spoke spoken speaking break breaks broke broken breaking choose chooses chose chosen choosing forget forgets forgot forgotten forgetting begin begins began begun beginning tell tells told telling bring brings brought bringing teach teaches taught teaching catch catches caught catching fight fights fought fighting send sends sent sending spend spends spent spending build builds built building lose loses lost losing win wins won winning meet meets met meeting keep keeps kept keeping sleep sleeps slept feel feels felt feeling lend lends lent sell sells sold selling throw throws threw thrown throwing grow grows grew grown growing draw draws drew drawn drawing wear wears wore worn wearing tear tears tore torn steal steals stole stolen stealing fall falls fell fallen falling hold holds held holding understand understands understood lie lies lay lain lying lay lays laid laying set sets setting shut shuts shutting cut cuts cutting let lets letting hurt hurts hurting cost costs pay pays paid paying mean means meant meaning hide hides hid hidden hiding shake shakes shook shaken shaking wake wakes woke woken waking blow blows blew blown blowing freeze freezes froze frozen dig digs dug digging hang hangs hung stick sticks stuck sticking shoot shoots shot shooting feed fed bleed bled lead leads led leading light lights lit sweep swept weep wept creep crept seek sought ring rang rung sink sank sunk drink drank shine shone become becomes became becoming forgive forgave forgiven rise rose risen arise arose';
+
+const NOUNS = 'giraffe binoculars telescope dog cat man woman girl boy child bird house park garden book table tree hill hat car bike friend teacher student mouse horse cow fish apple ball door window city street river bridge room kitchen morning camera elephant zebra lion monkey zoo picture letter song sandwich soup rain mat chair box cup key duck doctor sister brother mother father baby milk cake net postman president professor homework mountain game school office shop store water coffee tea bread food lunch dinner breakfast pizza phone computer paper pen pencil bag bed floor wall roof garden flower grass sky sun moon star night day week year time week money word story idea question answer problem class lesson language linguist sentence student family people police army bus train plane boat ship road town village country world forest beach sea lake island field farm farmer king queen prince princess knight dragon castle cookie chocolate banana orange egg cheese meat rice salad juice wine beer bottle glass plate knife fork spoon nurse lawyer judge artist singer writer poet player team club party concert film movie music guitar piano drum dress shirt shoe coat jacket cat kitten puppy rabbit snake frog bear wolf fox tiger sheep pig chicken goat bee spider ant butterfly whale shark dolphin box gift present toy doll window desk board map clock watch picture photo letter email message news report museum library hospital church restaurant hotel airport station market bank cinema theatre office factory university college classroom neighbour neighbor uncle aunt cousin grandmother grandfather daughter son husband wife girlfriend boyfriend guest boss manager worker driver pilot soldier thief cook baker chef scientist engineer secretary officer captain detective guard waiter waitress customer audience crowd group couple kid kids milk honey sugar salt butter oil soap towel blanket pillow mirror lamp candle umbrella ticket passport card note gift jar basket bucket rope stone rock sand mud ice snow wind storm cloud fire smoke truth lie joke secret plan rule law game match goal point score page chapter poem novel article magazine newspaper painting statue song voice noise sound';
+
+const PLURAL_IRREG = 'children men women mice people feet teeth geese sheep fish deer';
+
+const ADJ = 'big small tall short old young red blue green happy sad quick slow fast little large tiny beautiful ugly new good bad hungry angry brown black white yellow long funny clever lazy nice kind rich poor hot cold warm cool dark bright clean dirty easy hard difficult simple strong weak heavy light loud quiet soft wet dry full empty fresh sweet sour bitter brave shy proud tired sleepy sick ill busy free famous strange smart stupid silly crazy gentle friendly polite rude honest wise lucky careful careless dangerous safe expensive cheap pretty handsome lovely wonderful terrible awful excellent great huge enormous fat thin round square deep shallow wide narrow high low early late important interesting boring exciting scary afraid alone alive dead ready sure true false real fine cute naughty noisy calm wild hairy fluffy golden wooden purple pink grey gray orange silver modern ancient whole same different other next last first second third favourite favorite';
+
+const ADV = 'quickly slowly quietly happily carefully often always never very really loudly suddenly silently today tomorrow yesterday now soon later then here there not n\'t also too quite rather extremely almost already still yet again sometimes usually rarely seldom badly well hard fast early late together away home everywhere somewhere outside inside upstairs downstairs abroad recently finally probably certainly maybe perhaps nearly just only even ever tonight forever twice once gently kindly sadly angrily easily nicely politely proudly bravely eagerly fairly incredibly pretty';
+
+const PREP = 'with in on at by from to of under over near behind through for about into onto across beside without above below between during after before since until against along around among towards toward inside outside past like upon within';
+
+// ---------------------------------------------------------------- build LEX
+
 export const LEX = {};
-const add = (tag, words) => words.split(' ').forEach((w) => (LEX[w] = LEX[w] || []).push(tag));
+const addOne = (tag, w) => {
+  const a = (LEX[w] = LEX[w] || []);
+  if (!a.includes(tag)) a.push(tag);
+};
+const add = (tag, words) => words.split(/\s+/).filter(Boolean).forEach((w) => addOne(tag, w));
 
-add('Det', 'the a an this that these those my your his our their some every each no her');
-add('Pro', 'i you he she it we they him them me us her');
-add('P', 'with in on at by from to of under over near behind through for about into onto across beside without above below between');
-add('Adj', 'big small tall short old young red blue green happy sad quick slow fast little large tiny beautiful ugly new good bad hungry angry brown black white yellow long funny clever lazy');
-add('Adv', 'quickly slowly quietly happily carefully often always never very really loudly suddenly silently today');
-add('V', 'watch see saw look read eat ate chase chased chases love loves like likes hit hits kick kicked feed find found take took make made write wrote paint painted visit visited follow followed hear heard push pushed open opened watched sees eats reads watches sleep sleeps slept run runs ran walk walked sing sang laugh laughed arrive arrived smile smiled');
-add('N', 'giraffe giraffes binoculars telescope dog cat man woman girl boy child children bird house park garden book table tree hill hat car bike friend teacher student mouse horse cow fish apple ball door window city street river bridge room kitchen morning camera elephant zebra lion monkey zoo picture letter song sandwich soup rain mat chair box cup key watch look saw duck paint run walk');
-add('Aux', 'will would can could should must may might shall do does did is are was were am be been has have had');
-add('Conj', 'and or but');
+const isVowel = (c) => 'aeiou'.includes(c);
+function inflectVerb(b) {
+  const out = [b];
+  // 3rd person singular
+  if (/(s|sh|ch|x|z|o)$/.test(b)) out.push(b + 'es');
+  else if (/[^aeiou]y$/.test(b)) out.push(b.slice(0, -1) + 'ies');
+  else out.push(b + 's');
+  // past and -ing
+  let stem = b;
+  if (/e$/.test(b)) {
+    out.push(b + 'd');
+    out.push(/(ee|ye|oe)$/.test(b) ? b + 'ing' : b.slice(0, -1) + 'ing');
+    return out;
+  }
+  if (/[^aeiou]y$/.test(b)) {
+    out.push(b.slice(0, -1) + 'ied', b + 'ing');
+    return out;
+  }
+  // double the final consonant of short CVC verbs (stop -> stopped)
+  const n = b.length;
+  if (n <= 4 && n >= 3 && !isVowel(b[n - 1]) && isVowel(b[n - 2]) && !isVowel(b[n - 3]) && !/[wxy]$/.test(b)) stem = b + b[n - 1];
+  out.push(stem + 'ed', stem + 'ing');
+  return out;
+}
+function pluralNoun(n) {
+  if (/(s|sh|ch|x|z)$/.test(n)) return n + 'es';
+  if (/[^aeiou]y$/.test(n)) return n.slice(0, -1) + 'ies';
+  if (/(knife|wife|life)$/.test(n)) return n.slice(0, -2) + 'ves';
+  return n + 's';
+}
 
-/** Possible tags for a word, default first. Unknown words are guessed from their suffix. */
+// Order matters: the first tag added is the default where context does not decide.
+add('Det', 'the a an this that these those my your his its our their some every each no her any all both many few several much more most another either neither what which whose');
+add('Pro', 'i you he she it we they him them me us her myself yourself himself herself itself ourselves themselves everyone everybody someone somebody something nothing nobody anything anyone');
+add('P', PREP);
+add('Aux', 'will would can could should must may might shall do does did is are was were am be been being has have had \'s \'re \'m \'ve \'ll \'d');
+add('Conj', 'and or but nor');
+add('C', 'that whether if who whom which');
+add('Poss', '\'s \'');
+add('Adj', ADJ);
+add('Adv', ADV);
+VERBS.split(/\s+/).filter(Boolean).forEach((v) => inflectVerb(v).forEach((f) => addOne('V', f)));
+add('V', IRREG);
+add('N', NAMES);
+NOUNS.split(/\s+/).filter(Boolean).forEach((n) => { addOne('N', n); addOne('N', pluralNoun(n)); });
+add('N', PLURAL_IRREG);
+// Words that are nouns in this list but also verbs or adjectives elsewhere keep both.
+add('N', 'watch look saw duck paint run walk play love dance drink kick push visit smile laugh help call work dream cook rain fish hope plan need answer order check',);
+add('N', 'today tomorrow yesterday');
+add('Adj', 'left right');
+
+const NAME_SET = new Set(NAMES.split(/\s+/));
+export const isName = (w) => NAME_SET.has(w.toLowerCase());
+
+/** Possible tags for a word, default first. Unknown words are guessed from their form. */
 export function tagsFor(word) {
   const lw = word.toLowerCase();
   if (LEX[lw]) return LEX[lw];
+  // inflected forms of known words
+  const stems = [];
+  if (/ies$/.test(lw)) stems.push(lw.slice(0, -3) + 'y');
+  if (/es$/.test(lw)) stems.push(lw.slice(0, -2));
+  if (/s$/.test(lw)) stems.push(lw.slice(0, -1));
+  for (const s of stems) if (LEX[s] && (LEX[s].includes('N') || LEX[s].includes('V'))) return LEX[s].filter((t) => t === 'N' || t === 'V');
+  if (/(ed|ing|en)$/.test(lw)) {
+    const base = lw.replace(/(ed|ing|en)$/, '');
+    if (LEX[base] || LEX[base + 'e'] || /(ed|ing)$/.test(lw)) return ['V'];
+  }
   if (/ly$/.test(lw)) return ['Adv'];
-  if (/(ed|ing)$/.test(lw)) return ['V'];
+  if (/(ful|ous|ive|able|ible|al|ish|less|ic|y)$/.test(lw) && lw.length > 4) return ['Adj', 'N'];
   return ['N'];
 }
 
-/** Guess one tag per word, using the context rules for words with several tags. */
+const known = (w) => !!LEX[w.toLowerCase()];
+
+/** Guess one tag per word, using context rules for words with several tags. */
 export function guess(words) {
   const tags = [];
+  const lw = words.map((w) => w.toLowerCase());
+  const opts = words.map(tagsFor);
+  const hasV = () => tags.includes('V');
   words.forEach((w, i) => {
-    const opts = tagsFor(w);
-    let t = opts[0];
-    if (opts.length > 1) {
-      if (opts.includes('Det') && opts.includes('Pro')) {
-        const next = LEX[(words[i + 1] || '').toLowerCase()];
-        t = next && (next[0] === 'N' || next[0] === 'Adj') ? 'Det' : 'Pro';
-      } else if (opts.includes('V') && opts.includes('N')) {
-        const prev = tags[i - 1];
-        t = prev === 'Det' || prev === 'Adj' || tags.includes('V') ? 'N' : 'V';
+    const o = opts[i];
+    const next = opts[i + 1] || [];
+    const prev = tags[i - 1];
+    let t = o[0];
+    const word = lw[i];
+
+    if (word === 'to') {
+      // "to leave" is the infinitive marker, "to the park" a preposition
+      t = next.includes('V') && !next.includes('Det') && !next.includes('Pro') && !isName(lw[i + 1] || '') && !(next[0] === 'N' && !next.includes('V')) ? 'Aux' : 'P';
+    } else if (word === "'s") {
+      // she's happy -> is ; john's dog -> possessive
+      t = prev === 'Pro' ? 'Aux' : 'Poss';
+    } else if (word === 'that') {
+      // that dog -> Det ; I think that the dog left / the book that I read -> C
+      const nx = lw[i + 1] || '';
+      t = (next[0] === 'N' && !isName(nx)) || next[0] === 'Adj' ? 'Det' : 'C';
+    } else if (word === 'which' || word === 'what' || word === 'whose') {
+      t = prev === 'N' || prev === 'Pro' ? 'C' : 'Det';
+      if (word === 'what') t = 'Det';
+    } else if (o.length > 1) {
+      if (o.includes('Det') && o.includes('Pro')) {
+        t = (next.includes('N') || next.includes('Adj')) && !next.includes('V') ? 'Det' : (next[0] === 'N' || next[0] === 'Adj') ? 'Det' : 'Pro';
+      } else if (o.includes('V') && o.includes('N')) {
+        if (prev === 'Aux' || prev === 'Pro') t = 'V';
+        else if (prev === 'Conj') t = tags[i - 2] === 'V' ? 'V' : tags[i - 2] === 'N' && hasV() ? 'N' : 'V';
+        else if (prev === 'Det' || prev === 'Adj' || prev === 'Poss' || prev === 'P') t = 'N';
+        else if (hasV()) t = 'N';
+        else if (i === 0 && words.length > 1) t = 'V';
+        else t = prev === undefined && words.length === 1 ? 'N' : 'V';
+      } else if (o.includes('Adj') && o.includes('Adv')) {
+        // fast, hard, early, late, pretty: Adv after a verb, Adj before a noun
+        t = next.includes('N') || next.includes('Adj') ? 'Adj' : prev === 'V' || prev === 'Adv' || (prev === 'N' && hasV()) ? 'Adv' : o[0];
+        if (word === 'pretty' && (next.includes('Adj') || next.includes('Adv'))) t = 'Adv';
+      } else if (o.includes('Adj') && o.includes('N')) {
+        t = next.includes('N') && !next.includes('V') ? 'Adj' : prev === 'Det' || prev === 'Adj' ? 'N' : o[0];
+      } else if (o.includes('Adj') && o.includes('V')) {
+        // left: "the left door" Adj, "he left" V
+        t = prev === 'Det' ? 'Adj' : 'V';
+      } else if (o.includes('Adv') && o.includes('N')) {
+        // today, tomorrow: Adv at the end of a clause
+        t = prev === 'Det' || prev === 'P' || prev === 'Poss' ? 'N' : 'Adv';
+      } else if (o.includes('Aux') && o.includes('Poss')) {
+        t = prev === 'Pro' ? 'Aux' : 'Poss';
+      } else if (o.includes('Adv') && o.includes('P')) {
+        t = next.includes('Det') || next.includes('N') || next.includes('Pro') ? 'P' : 'Adv';
+      } else if (o.includes('P') && o.includes('V')) {
+        // like: "I like tea" V ; "like a bird" P
+        t = prev === 'Pro' || prev === 'N' || prev === 'Aux' ? 'V' : 'P';
       }
+    } else if (!known(word) && t === 'N' && (prev === 'Pro' || prev === 'Aux') && !/(ed|ing)$/.test(word)) {
+      // unknown word right after a subject pronoun or an auxiliary is most likely a verb
+      t = 'V';
     }
     tags.push(t);
   });
+  // A clause needs a verb: if none was found, make the first unknown noun after a subject a verb.
+  if (!tags.includes('V') && !tags.includes('Aux') && words.length > 1) {
+    for (let i = 1; i < words.length; i++) {
+      if (tags[i] === 'N' && !known(lw[i]) && (tags[i - 1] === 'N' || tags[i - 1] === 'Pro')) {
+        tags[i] = 'V';
+        break;
+      }
+    }
+  }
   return tags;
 }
 
-/** Split a sentence into words, dropping punctuation. */
+/** Split a sentence into words, dropping punctuation and separating clitics ('s, n't). */
 export function tokenize(sentence) {
-  return sentence.trim().replace(/[.,!?;:"“”]+/g, ' ').split(/\s+/).filter(Boolean);
+  const out = [];
+  sentence
+    .replace(/[’‘`]/g, "'")
+    .trim()
+    .replace(/[.,!?;:"“”()[\]{}]+/g, ' ')
+    .split(/\s+/)
+    .filter(Boolean)
+    .forEach((w) => {
+      const lw = w.toLowerCase();
+      if (lw === "can't" || lw === 'cannot') out.push(w.slice(0, 2) + 'n', "n't");
+      else if (lw === "won't") out.push(w[0] + 'ill', "n't");
+      else if (lw === "shan't") out.push(w.slice(0, 3) + 'll', "n't");
+      else if (/n't$/.test(lw)) out.push(w.slice(0, -3), "n't");
+      else if (/'(s|re|m|ve|ll|d)$/.test(lw)) {
+        const k = lw.lastIndexOf("'");
+        out.push(w.slice(0, k), w.slice(k));
+      } else if (/s'$/.test(lw)) out.push(w.slice(0, -1), "'");
+      else out.push(w);
+    });
+  return out.filter(Boolean);
 }
 
 /** How a word is shown on screen. */
 export const display = (w) => (w === SILENT ? '∅ (you)' : w);
+
+export const isWh = (w) => WH.has(String(w).toLowerCase());

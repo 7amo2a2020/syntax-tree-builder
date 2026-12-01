@@ -6,11 +6,13 @@ A practice tool for linguistics students: type a sentence, tag the words, and bu
 
 ## Features
 
-- Part-of-speech guessing (N, V, Det, Adj, Adv, P, Pro, Aux, Conj) with manual override
+- **Free build** for any sentence (10 words max) and **Practice** mode with Easy / Medium / Hard sentences, points and a streak
+- Part-of-speech guessing (N, V, Det, Adj, Adv, P, Pro, Aux, Conj, C, Poss) with a large generated lexicon and manual override
 - Bottom-up builder: wrap one node or join two neighbours; three-way branching is impossible
-- Silent subject ∅ (you) for commands, so the root is S instead of VP
+- **Hint** shows the next correct step, or which node to undo
 - **Check my tree** highlights wrong constituents (red dashed), wrong labels (amber) and names a missing node
-- **Show answer** runs a CKY chart parser and lists every parse; the pink arrow marks the PP attachment
+- **Show answer** runs a CKY chart parser and lists every reading; the pink arrow marks the PP attachment
+- Grammar covers NPs with adjectives and degree words (AdjP), PPs, auxiliaries and negation, infinitival *to*, ditransitives and *put* (V′), *that*-clauses (CP), relative clauses, possessives (PossP), coordination (ConjP) and commands with a silent subject
 - Export as bracket notation, LaTeX (qtree / forest), SVG or PNG; share link with sentence and tags
 - Keyboard operable, light and dark mode, works from 360px wide
 
@@ -28,7 +30,7 @@ npx http-server .
 npm test
 ```
 
-Covers the acceptance sentences (parse counts), the tagger, binary-branching enforcement in the builder and the check feedback.
+63 tests: parse counts and exact trees for 40+ textbook sentences, the tagger and tokenizer, binary-branching enforcement, check feedback, hints, and that every practice sentence has an analysis.
 
 ## Structure
 
@@ -38,4 +40,5 @@ Covers the acceptance sentences (parse counts), the tagger, binary-branching enf
 | `js/grammar.js` | Grammar rules, CKY parser, bracket / LaTeX output, tree comparison |
 | `js/builder.js` | Builder state, undo |
 | `js/render.js` | SVG layout and drawing |
+| `js/practice.js` | Practice sentence bank |
 | `js/ui.js` | DOM wiring |

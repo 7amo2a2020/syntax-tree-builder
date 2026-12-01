@@ -177,3 +177,17 @@ test('compare: flags a wrong label and a missing node', () => {
   assert.deepEqual(labels, ['VP:label']);
   assert.deepEqual(c.missing.map((m) => m.label + '@' + m.s + '-' + m.e), ['NP@3-4']);
 });
+
+test('nextStep: suggests the first merge, then flags a wrong node', async () => {
+  const { nextStep } = await import('../js/grammar.js');
+  const b = build('the giraffe with binoculars');
+  const { parses } = analyze('the giraffe with binoculars');
+  const s1 = nextStep(b.forest, parses);
+  assert.equal(s1.kind, 'join');
+  assert.equal(s1.label, 'NP');
+  assert.deepEqual(s1.ids, [b.forest[0].id, b.forest[1].id]);
+  b.selected = []; b.toggle(b.forest[1].id); b.toggle(b.forest[2].id); b.apply('VP'); // giraffe+with: wrong
+  const s2 = nextStep(b.forest, parses);
+  assert.equal(s2.kind, 'undo');
+  assert.equal(s2.node.label, 'VP');
+});

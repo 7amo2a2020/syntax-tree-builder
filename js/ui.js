@@ -1,14 +1,24 @@
 // DOM wiring.
 
-import { COL, LABELS, POSL, SILENT, guess, tokenize, display } from './lexicon.js';
-import { parse, str, describe, brackets, qtree, forest as forestTex, compare } from './grammar.js';
+import { COL, LABELS, LABEL_KEYS, POSL, SILENT, guess, tokenize, display } from './lexicon.js';
+import { parse, str, describe, brackets, qtree, forest as forestTex, compare, nextStep } from './grammar.js';
 import { Builder } from './builder.js';
 import { renderTree, standaloneSvg, esc } from './render.js';
+import { LEVELS, pointsFor } from './practice.js';
 
 const $ = (id) => document.getElementById(id);
 const MAX_WORDS = 10;
 const STORE_KEY = 'syntax-tree-builder:last';
+const SCORE_KEY = 'syntax-tree-builder:score';
 const SAMPLE = 'watch the giraffe with binoculars';
+
+const NAMES = {
+  S: 'sentence', NP: 'noun phrase', VP: 'verb phrase', PP: 'prepositional phrase', 'N′': 'N-bar (adjective + noun)',
+  'V′': 'V-bar (verb + first object)', AdjP: 'adjective phrase', AdvP: 'adverb phrase', CP: 'complementizer phrase (clause)',
+  ConjP: 'conjunction phrase', PossP: 'possessor phrase',
+  N: 'noun', V: 'verb', Det: 'determiner', Adj: 'adjective', Adv: 'adverb', P: 'preposition', Pro: 'pronoun',
+  Aux: 'auxiliary, infinitival to', Conj: 'conjunction', C: 'complementizer (that, who, which)', Poss: "possessive 's",
+};
 
 let base = [];        // [{text, pos}] the user's words
 let imper = false;    // silent subject on?
@@ -17,6 +27,13 @@ let b = new Builder([]);
 let parses = null;
 let ai = 0;           // answer index
 let marks = null;     // feedback outlines from the last check
+let hinted = [];      // node ids outlined by the last hint
+
+// practice state
+let mode = 'free';
+let level = 'easy';
+let round = null;     // { sentence, hints, revealed, solved }
+let score = { pts: 0, streak: 0, solved: 0 };
 
 // ---------- messages ----------
 function say(msg, kind = '') {
@@ -28,22 +45,26 @@ function say(msg, kind = '') {
 function hint() {
   const s = b.selection();
   if (b.forest.length === 1 && b.forest[0].kids.length) say('One tree! Press “Check my tree”.');
-  else if (!s.length) say('Click one node to wrap it (e.g. N → NP), or two neighbours to join them.');
-  else if (s.length === 1) say('Selected ' + s[0].label + '. Pick a label to wrap it, or click a neighbour to join two.');
+  else if (!s.length) say('Select one node to wrap it (e.g. N → NP), or two neighbours to join them.');
+  else if (s.length === 1) say('Selected ' + s[0].label + '. Pick a label to wrap it, or select a neighbour to join the two.');
   else say('Selected ' + s[0].label + ' + ' + s[1].label + '. Pick the label of their parent.');
 }
 
 // ---------- drawing ----------
 const words = () => tokens.map((t) => t.text);
 
+function sizeSvg(svg, r) {
+  svg.setAttribute('viewBox', '0 0 ' + r.width + ' ' + r.height);
+  svg.style.setProperty('--minw', Math.round(tokens.length * r.colW * 0.85) + 'px');
+}
+
 function redraw(focusId) {
   const svg = $('svg');
   const active = document.activeElement;
   const hadFocus = active && active.closest && active.closest('#svg .node');
   if (focusId === undefined && hadFocus) focusId = +hadFocus.dataset.id;
-  const r = renderTree({ words: words(), roots: b.forest, markerId: 'ar1', selected: b.selected, marks, interactive: true });
-  svg.setAttribute('viewBox', '0 0 ' + r.width + ' ' + r.height);
-  svg.style.setProperty('--minw', Math.round(tokens.length * r.colW * 0.85) + 'px');
+  const r = renderTree({ words: words(), roots: b.forest, markerId: 'ar1', selected: b.selected, marks, hinted, interactive: true });
+  sizeSvg(svg, r);
   svg.innerHTML = r.markup;
   if (focusId !== undefined) {
     const el = svg.querySelector('[data-id="' + focusId + '"]');
@@ -56,9 +77,9 @@ function drawTokens() {
     .map((t, i) => {
       const w = esc(display(t.text));
       const ctl = t.fixed
-        ? '<span class="fixed">NP</span>'
-        : '<select data-i="' + (i - (imper ? 1 : 0)) + '" aria-label="Part of speech for “' + w + '”">' +
-          POSL.map((p) => '<option' + (p === t.pos ? ' selected' : '') + '>' + p + '</option>').join('') + '</select>';
+        ? '<span class="fixed" title="silent subject">NP</span>'
+        : '<select data-i="' + (i - (imper ? 1 : 0)) + '" aria-label="Part of speech for “' + w + '”" title="' + esc(NAMES[t.pos] || '') + '">' +
+          POSL.map((p) => '<option value="' + p + '"' + (p === t.pos ? ' selected' : '') + '>' + p + '</option>').join('') + '</select>';
       return '<div class="chip"><i class="dot" style="background:' + COL[t.pos] + '" aria-hidden="true"></i><span>' + w + '</span>' + ctl + '</div>';
     })
     .join('');
@@ -66,8 +87,10 @@ function drawTokens() {
 
 function drawLabels() {
   $('labels').innerHTML = LABELS.map(
-    (l, i) => '<button class="lab" type="button" style="background:' + COL[l] + '" data-l="' + l + '" aria-keyshortcuts="' + (i + 1) + '">' + l + '<kbd aria-hidden="true">' + (i + 1) + '</kbd></button>'
+    (l, i) => '<button class="lab" type="button" style="background:' + COL[l] + '" data-l="' + l + '" title="' + esc(NAMES[l]) + '" aria-keyshortcuts="' + LABEL_KEYS[i] + '">' + l + '<kbd aria-hidden="true">' + LABEL_KEYS[i] + '</kbd></button>'
   ).join('');
+  const item = (l) => '<div><b style="background:' + COL[l] + '">' + esc(l) + '</b><span>' + esc(NAMES[l]) + '</span></div>';
+  $('legend').innerHTML = LABELS.map(item).join('') + POSL.map(item).join('');
 }
 
 // ---------- state ----------
@@ -80,11 +103,12 @@ function fresh() {
   b = new Builder(tokens);
   parses = null;
   marks = null;
+  hinted = [];
   $('ans').hidden = true;
   drawTokens();
   redraw();
   hint();
-  save();
+  if (mode === 'free') save();
 }
 
 function load(sentence, tags, imp) {
@@ -97,18 +121,22 @@ function load(sentence, tags, imp) {
   base = ws.map((w, i) => ({ text: w, pos: tg[i] }));
   imper = typeof imp === 'boolean' ? imp : tg[0] === 'V';
   $('imp').checked = imper;
-  $('inp').value = ws.join(' ');
+  if (mode === 'free') $('inp').value = ws.join(' ');
   fresh();
+  if (mode === 'free' && !getParses().length) {
+    say('Heads-up: the grammar finds no analysis with these tags. Check the tags, or the sentence may use a structure the tool does not cover yet.', 'err');
+  }
   return true;
 }
 
 const getParses = () => parses || (parses = parse(tokens.map((t) => t.pos), words()));
+const clearFeedback = () => { marks = null; hinted = []; };
 
 // ---------- actions ----------
 function apply(label) {
   const res = b.apply(label);
   if (!res.ok) { say(res.error, 'err'); return; }
-  marks = null;
+  clearFeedback();
   redraw(res.node.id);
   if (b.forest.length === 1) say('One tree! Press “Check my tree”.');
   else say('Added ' + label + '. ' + b.forest.length + ' pieces left.');
@@ -116,12 +144,35 @@ function apply(label) {
 
 function toggle(id) {
   b.toggle(id);
-  marks = null;
+  clearFeedback();
   redraw(id);
   hint();
 }
 
 const spanText = (s, e) => tokens.slice(s, e).map((t) => display(t.text)).join(' ');
+const nodeText = (n) => spanText(n._s, n._e);
+
+function giveHint() {
+  const p = getParses();
+  const step = nextStep(b.forest, p);
+  if (round) round.hints++;
+  if (!step) { say('No hint available: the grammar finds no analysis for these tags. Check the tags.', 'err'); return; }
+  if (step.kind === 'done') { say('Your tree is complete. Press “Check my tree”.', 'tip'); return; }
+  if (step.kind === 'undo') {
+    marks = new Map([[step.node, 'bad']]);
+    hinted = [];
+    redraw();
+    say('Hint: the ' + step.node.label + ' over “' + nodeText(step.node) + '” does not fit any analysis. Undo it and try another grouping.', 'tip');
+    return;
+  }
+  marks = null;
+  b.selected = step.ids.slice();
+  hinted = step.ids.slice();
+  redraw(step.ids[0]);
+  const sel = b.selection();
+  if (step.kind === 'join') say('Hint: join ' + sel[0].label + ' + ' + sel[1].label + ' into ' + step.label + '. They are selected; press ' + step.label + '.', 'tip');
+  else say('Hint: wrap ' + sel[0].label + ' in ' + step.label + '. It is selected; press ' + step.label + '.', 'tip');
+}
 
 function check() {
   if (b.forest.length !== 1) {
@@ -136,29 +187,33 @@ function check() {
   }
   const exact = p.find((t) => str(t) === str(mine));
   if (exact) {
-    marks = null;
+    clearFeedback();
     redraw();
     const d = describe(exact);
-    say('Correct!' + (d ? ' Reading: ' + d + '.' : '') + (p.length > 1 ? ' This sentence has ' + p.length + ' readings.' : ''), 'ok');
+    let msg = 'Correct!' + (d ? ' Reading: ' + d + '.' : '') + (p.length > 1 ? ' This sentence has ' + p.length + ' readings; see them all with “Show answer”.' : '');
+    if (round && !round.solved) msg += ' ' + scoreRound();
+    say(msg, 'ok');
     return;
   }
   const c = compare(mine, p);
   marks = c.marks;
+  hinted = [];
   redraw();
   const kinds = new Set(c.marks.values());
   const parts = [];
   if (p.some((t) => str(t, false) === str(mine, false)) && !c.missing.length) {
     parts.push('The bracketing is right, but some labels are off (amber outline).');
   } else {
-    parts.push('Not matching an analysis yet.');
-    if (kinds.has('bad')) parts.push('Red dashed outline: those words do not form a constituent in the closest analysis.');
-    if (kinds.has('label')) parts.push('Amber outline: right words, wrong label.');
+    parts.push('Not quite yet.');
+    if (kinds.has('bad')) parts.push('Red dashed: those words do not form a constituent in the closest analysis.');
+    if (kinds.has('label')) parts.push('Amber: right words, wrong label.');
     if (c.missing.length) {
       const m = c.missing[0];
       parts.push('Missing: ' + m.label + ' over “' + spanText(m.s, m.e) + '”.');
     }
-    parts.push('Press “Show answer” to compare.');
+    parts.push('Undo, try Hint, or Show answer.');
   }
+  if (round && !round.solved) { score.streak = 0; saveScore(); drawScore(); }
   say(parts.join(' '), 'err');
 }
 
@@ -166,31 +221,95 @@ function showAns() {
   const p = getParses();
   const sec = $('ans');
   sec.hidden = false;
+  if (round && !round.solved && !round.revealed) {
+    round.revealed = true;
+    score.streak = 0;
+    saveScore();
+    drawScore();
+  }
+  const menu = sec.querySelector('.menu');
   if (!p.length) {
     $('ansSvg').innerHTML = '';
     $('ansSvg').setAttribute('aria-label', 'No tree');
     $('ansT').textContent = 'No analysis found';
+    $('ansB').textContent = '';
     $('ansN').textContent =
-      'These tags do not form a sentence in this grammar (it covers simple clauses with NP, VP, PP, adjectives, adverbs, auxiliaries and coordination). Check the tags above, or the sentence may need embedded or relative clauses.';
+      'These tags do not form a sentence in this grammar. Check the tags above; the sentence may also use a structure the tool does not cover yet (questions, passives, multiple embedded clauses).';
     $('prev').hidden = $('next').hidden = true;
-    sec.querySelector('.menu').hidden = true;
+    menu.hidden = true;
     return;
   }
-  sec.querySelector('.menu').hidden = false;
+  menu.hidden = false;
   $('prev').hidden = $('next').hidden = p.length < 2;
   ai = ((ai % p.length) + p.length) % p.length;
   const t = p[ai];
   const d = describe(t);
-  $('ansT').textContent = 'Answer ' + (ai + 1) + ' of ' + p.length + (d ? ' · ' + d : '');
+  $('ansT').textContent = (p.length > 1 ? 'Reading ' + (ai + 1) + ' of ' + p.length : 'Answer') + (d ? ' · ' + d : '');
   $('ansN').textContent = p.length > 1
-    ? 'This sentence is ambiguous.' + (d ? ' The pink arrow marks the PP attachment;' : '') + ' use ‹ › to see the other reading' + (p.length > 2 ? 's.' : '.')
+    ? 'This sentence is ambiguous.' + (d ? ' The pink arrow marks where the PP attaches.' : '') + ' Use ‹ › to compare the readings.'
     : '';
   const r = renderTree({ words: words(), roots: [t], markerId: 'ar2', highlight: (_, k) => k.label === 'PP' });
   const svg = $('ansSvg');
-  svg.setAttribute('viewBox', '0 0 ' + r.width + ' ' + r.height);
-  svg.style.setProperty('--minw', Math.round(tokens.length * r.colW * 0.85) + 'px');
+  sizeSvg(svg, r);
   svg.setAttribute('aria-label', 'Correct tree: ' + brackets(t));
   svg.innerHTML = r.markup;
+  $('ansB').textContent = brackets(t);
+}
+
+// ---------- practice ----------
+function loadScore() {
+  try { score = { ...score, ...JSON.parse(localStorage.getItem(SCORE_KEY) || '{}') }; } catch { /* ignore */ }
+}
+function saveScore() {
+  try { localStorage.setItem(SCORE_KEY, JSON.stringify({ ...score, level })); } catch { /* ignore */ }
+}
+function drawScore() {
+  $('pts').textContent = score.pts;
+  $('streak').textContent = score.streak;
+  $('solved').textContent = score.solved;
+}
+function scoreRound() {
+  round.solved = true;
+  if (round.revealed) return 'No points this time because the answer was shown. Press “New sentence”.';
+  const pts = pointsFor(round.hints);
+  score.pts += pts;
+  score.streak += 1;
+  score.solved += 1;
+  saveScore();
+  drawScore();
+  return '+' + pts + ' points' + (round.hints ? ' (' + round.hints + ' hint' + (round.hints > 1 ? 's' : '') + ')' : '') + '. Streak ' + score.streak + '.';
+}
+
+function drawLevels() {
+  $('practiceBar').querySelector('.levels').innerHTML = LEVELS.map(
+    (l) => '<button type="button" class="level" role="radio" aria-checked="' + (l.id === level) + '" data-level="' + l.id + '"><b>' + l.name + '</b><span>' + esc(l.blurb) + '</span></button>'
+  ).join('');
+}
+
+function newRound() {
+  const lv = LEVELS.find((l) => l.id === level) || LEVELS[0];
+  const pool = lv.sentences.filter((s) => !round || s !== round.sentence);
+  const sentence = pool[Math.floor(Math.random() * pool.length)];
+  round = { sentence, hints: 0, revealed: false, solved: false };
+  $('pSentence').textContent = sentence;
+  $('pMsg').textContent = 'Level: ' + lv.name + '. Build the tree, then press “Check my tree”.';
+  load(sentence);
+}
+
+function setMode(m) {
+  mode = m;
+  document.querySelectorAll('.mode').forEach((el) => el.setAttribute('aria-checked', String(el.dataset.mode === m)));
+  $('practiceBar').hidden = m !== 'practice';
+  $('freeBar').hidden = m === 'practice';
+  if (m === 'practice') {
+    drawLevels();
+    drawScore();
+    round = null;
+    newRound();
+  } else {
+    round = null;
+    restore(true);
+  }
 }
 
 // ---------- export ----------
@@ -260,22 +379,22 @@ async function doExport(kind, src) {
   const roots = src === 'answer' ? [getParses()[ai]].filter(Boolean) : b.forest;
   if (!roots.length) { note('Nothing to export.', true); return; }
   if (kind === 'brackets' || kind === 'qtree' || kind === 'forest') {
-    if ((kind !== 'brackets') && roots.length > 1) { note('Join the pieces into one tree before exporting LaTeX.', true); return; }
+    if (kind !== 'brackets' && roots.length > 1) { note('Join the pieces into one tree before exporting LaTeX.', true); return; }
     const fn = { brackets, qtree, forest: forestTex }[kind];
     const text = roots.map(fn).join(' ');
     const name = { brackets: 'Bracket notation', qtree: 'LaTeX qtree code', forest: 'LaTeX forest code' }[kind];
-    note((await copyText(text)) ? name + ' copied.' : 'Could not copy: ' + text);
+    note((await copyText(text)) ? name + ' copied.' : 'Could not copy automatically. Here it is: ' + text);
     return;
   }
   const svgText = standaloneSvg({ words: words(), roots, markerId: 'ax', highlight: src === 'answer' ? (_, k) => k.label === 'PP' : null });
   const m = svgText.match(/width="([\d.]+)" height="([\d.]+)"/);
-  const base0 = 'syntax-tree-' + base.slice(0, 4).map((t) => t.text.toLowerCase().replace(/[^a-z0-9]/g, '')).join('-');
+  const fname = 'syntax-tree-' + base.slice(0, 4).map((t) => t.text.toLowerCase().replace(/[^a-z0-9]/g, '')).join('-');
   if (kind === 'svg') {
-    download(new Blob([svgText], { type: 'image/svg+xml' }), base0 + '.svg');
+    download(new Blob([svgText], { type: 'image/svg+xml' }), fname + '.svg');
     note('SVG downloaded.');
   } else {
     try {
-      await svgToPng(svgText, +m[1], +m[2], base0 + '.png');
+      await svgToPng(svgText, +m[1], +m[2], fname + '.png');
       note('PNG downloaded.');
     } catch {
       note('PNG export failed in this browser. Try Download SVG.', true);
@@ -290,9 +409,9 @@ function save() {
   } catch { /* storage unavailable */ }
 }
 
-function restore() {
+function restore(skipUrl) {
   const q = new URLSearchParams(location.search);
-  if (q.get('s')) {
+  if (!skipUrl && q.get('s')) {
     const t = (q.get('t') || '').split(',').filter(Boolean);
     const imp = q.has('imp') ? q.get('imp') === '1' : undefined;
     if (load(q.get('s'), t, imp)) return;
@@ -325,6 +444,17 @@ $('tokens').addEventListener('change', (e) => {
   if (sel) sel.focus();
 });
 
+document.querySelectorAll('.mode').forEach((el) => el.addEventListener('click', () => { if (el.dataset.mode !== mode) setMode(el.dataset.mode); }));
+$('practiceBar').addEventListener('click', (e) => {
+  const lv = e.target.closest('[data-level]');
+  if (!lv) return;
+  level = lv.dataset.level;
+  saveScore();
+  drawLevels();
+  newRound();
+});
+$('newP').addEventListener('click', newRound);
+
 drawLabels();
 $('labels').addEventListener('click', (e) => {
   const btn = e.target.closest('[data-l]');
@@ -339,6 +469,7 @@ svgEl.addEventListener('click', (e) => {
 svgEl.addEventListener('keydown', (e) => {
   const g = e.target.closest && e.target.closest('[data-id]');
   if (!g) return;
+  const li = LABEL_KEYS.indexOf(e.key);
   if (e.key === 'Enter' || e.key === ' ') {
     e.preventDefault();
     toggle(+g.dataset.id);
@@ -347,24 +478,25 @@ svgEl.addEventListener('keydown', (e) => {
     const nodes = [...svgEl.querySelectorAll('.node')].sort((a, c) => a.getBBox().x - c.getBBox().x);
     const i = nodes.indexOf(g) + (e.key === 'ArrowRight' ? 1 : -1);
     if (nodes[i]) nodes[i].focus();
-  } else if (/^[1-9]$/.test(e.key) && LABELS[+e.key - 1]) {
+  } else if (li >= 0) {
     e.preventDefault();
-    apply(LABELS[+e.key - 1]);
+    apply(LABELS[li]);
   }
 });
 
 $('undo').addEventListener('click', () => {
   if (!b.undo()) { say('Nothing to undo.', 'err'); return; }
-  marks = null;
+  clearFeedback();
   redraw();
   hint();
 });
 $('reset').addEventListener('click', () => {
   b.reset();
-  marks = null;
+  clearFeedback();
   redraw();
   hint();
 });
+$('hint').addEventListener('click', giveHint);
 $('check').addEventListener('click', check);
 $('show').addEventListener('click', () => {
   ai = 0;
@@ -384,4 +516,6 @@ document.querySelectorAll('.menu-body').forEach((m) =>
   })
 );
 
+loadScore();
+if (LEVELS.some((l) => l.id === score.level)) level = score.level;
 restore();

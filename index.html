@@ -4,117 +4,171 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Syntax tree builder</title>
-<meta name="description" content="Practise drawing binary-branching syntax trees: type a sentence, tag the words, build the tree bottom-up, check it and see every correct reading.">
+<meta name="description" content="Practise drawing binary-branching syntax trees: type a sentence, tag the words, build the tree bottom-up, get hints, check it and see every correct reading.">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='11' y='2' width='10' height='8' rx='3' fill='%23B1EBF0' stroke='%230b3c40'/%3E%3Cpath d='M16 10L7 21M16 10l9 11' stroke='%230b3c40' stroke-width='2'/%3E%3Crect x='2' y='21' width='10' height='8' rx='3' fill='%23B1EBF0' stroke='%230b3c40'/%3E%3Crect x='20' y='21' width='10' height='8' rx='3' fill='%23B1EBF0' stroke='%230b3c40'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="site">
-  <h1>Syntax tree builder</h1>
-  <p class="lede">Type a sentence, tag the words, then build its constituency tree bottom-up with binary branching. Check your tree, or reveal every correct reading.</p>
+<a class="skip" href="#build">Skip to the tree</a>
+
+<header class="top">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><rect x="14" y="3" width="12" height="9" rx="3"/><path d="M20 12L9 26M20 12l11 14"/><rect x="3" y="26" width="12" height="9" rx="3"/><rect x="25" y="26" width="12" height="9" rx="3"/></svg>
+    <div>
+      <h1>Syntax tree builder</h1>
+      <p class="lede">Build binary-branching constituency trees, bottom-up, and check them against every correct reading.</p>
+    </div>
+  </div>
+  <div class="modes" role="radiogroup" aria-label="Mode">
+    <button type="button" class="mode" role="radio" aria-checked="true" data-mode="free">Free build</button>
+    <button type="button" class="mode" role="radio" aria-checked="false" data-mode="practice">Practice</button>
+  </div>
 </header>
 
 <main>
-  <section class="panel" aria-labelledby="h-sentence">
-    <h2 id="h-sentence">1. Sentence</h2>
-    <form class="row" id="sentenceForm">
-      <label for="inp" class="sr-only">Sentence (10 words or fewer)</label>
-      <input id="inp" type="text" autocomplete="off" spellcheck="false" placeholder="e.g. watch the giraffe with binoculars">
-      <button class="btn pri" type="submit">Analyze</button>
-    </form>
-    <p id="inpMsg" class="msg" aria-live="polite"></p>
-    <div class="row samples">
-      <span id="tryLabel">Try:</span>
-      <span class="row" role="group" aria-labelledby="tryLabel">
-        <button class="btn" type="button" data-s="watch the giraffe with binoculars">giraffe</button>
-        <button class="btn" type="button" data-s="the tall girl saw a bird with a telescope">telescope</button>
-        <button class="btn" type="button" data-s="she quickly read the old book">book</button>
-        <button class="btn" type="button" data-s="the cat and the dog will chase the ball">and / will</button>
-      </span>
-      <label class="check"><input type="checkbox" id="imp"> Command: add silent subject ∅</label>
+  <section class="card" aria-labelledby="h-sentence">
+    <div class="card-head">
+      <span class="step" aria-hidden="true">1</span>
+      <h2 id="h-sentence">Sentence</h2>
     </div>
+
+    <div id="practiceBar" class="practice" hidden>
+      <div class="levels" role="radiogroup" aria-label="Level"></div>
+      <div class="scores">
+        <span class="pill" title="Points"><span class="pill-k">Points</span> <b id="pts">0</b></span>
+        <span class="pill" title="Correct trees in a row"><span class="pill-k">Streak</span> <b id="streak">0</b></span>
+        <span class="pill" title="Sentences solved"><span class="pill-k">Solved</span> <b id="solved">0</b></span>
+      </div>
+      <p class="practice-sentence"><span class="sr-only">Practice sentence: </span><q id="pSentence"></q></p>
+      <div class="row">
+        <button class="btn pri" type="button" id="newP">New sentence</button>
+        <span id="pMsg" class="hint" aria-live="polite"></span>
+      </div>
+    </div>
+
+    <div id="freeBar">
+      <form class="row" id="sentenceForm">
+        <label for="inp" class="sr-only">Sentence (10 words or fewer)</label>
+        <input id="inp" type="text" autocomplete="off" spellcheck="false" placeholder="Type an English sentence, e.g. the dog chased the cat">
+        <button class="btn pri" type="submit">Analyze</button>
+      </form>
+      <p id="inpMsg" class="msg" aria-live="polite"></p>
+      <div class="row samples">
+        <span id="tryLabel">Try:</span>
+        <span class="row" role="group" aria-labelledby="tryLabel">
+          <button class="btn sm" type="button" data-s="watch the giraffe with binoculars">watch the giraffe…</button>
+          <button class="btn sm" type="button" data-s="the tall girl saw a bird with a telescope">the tall girl saw…</button>
+          <button class="btn sm" type="button" data-s="i think that the dog left">i think that…</button>
+          <button class="btn sm" type="button" data-s="the man who left was angry">the man who left…</button>
+          <button class="btn sm" type="button" data-s="she gave him a book">she gave him…</button>
+        </span>
+      </div>
+    </div>
+    <label class="check"><input type="checkbox" id="imp"> Command: add a silent subject ∅ (you)</label>
   </section>
 
-  <section aria-labelledby="h-tags" class="tags-section">
-    <h2 id="h-tags">2. Parts of speech</h2>
-    <p class="hint">Tags are guessed for you. Change any of them; the tree resets when you do.</p>
+  <section class="card" aria-labelledby="h-tags">
+    <div class="card-head">
+      <span class="step" aria-hidden="true">2</span>
+      <h2 id="h-tags">Parts of speech</h2>
+      <span class="head-note">Guessed for you. Change any tag; the tree resets.</span>
+    </div>
     <div class="row" id="tokens"></div>
   </section>
 
-  <section class="panel" aria-labelledby="h-build">
-    <h2 id="h-build">3. Build the tree</h2>
-    <p class="hint">Click one node to wrap it, or two neighbours to join them, then pick the parent label:</p>
+  <section class="card build" id="build" aria-labelledby="h-build" tabindex="-1">
+    <div class="card-head">
+      <span class="step" aria-hidden="true">3</span>
+      <h2 id="h-build">Build the tree</h2>
+      <span class="head-note">Select one node to wrap it, or two neighbours to join them, then pick the parent.</span>
+    </div>
     <div class="row" id="labels" role="group" aria-label="Parent labels"></div>
+    <details class="legend">
+      <summary>What do the labels mean?</summary>
+      <div id="legend" class="legend-grid"></div>
+    </details>
     <p id="status" class="status" aria-live="polite"></p>
-    <div class="tree-wrap">
-      <svg id="svg" width="100%" viewBox="0 0 680 200" role="group" aria-label="Your tree. Tab to a node, press Enter to select it, then a number key 1 to 8 for a label."></svg>
+    <div class="canvas tree-wrap">
+      <svg id="svg" width="100%" viewBox="0 0 680 200" role="group" aria-label="Your tree. Tab to a node, press Enter to select it, then a number key for a label."></svg>
     </div>
     <div class="toolbar">
       <div class="row">
         <button class="btn" type="button" id="undo">Undo</button>
         <button class="btn" type="button" id="reset">Reset</button>
+        <button class="btn" type="button" id="hint">Hint</button>
       </div>
-      <div class="row">
+      <div class="row grow">
         <button class="btn pri" type="button" id="check">Check my tree</button>
-        <button class="btn pri" type="button" id="show">Show answer</button>
+        <button class="btn ghost" type="button" id="show">Show answer</button>
       </div>
       <details class="menu">
         <summary class="btn">Export</summary>
         <div class="menu-body" data-src="mine">
-          <button class="btn" type="button" data-x="brackets">Copy bracket notation</button>
-          <button class="btn" type="button" data-x="qtree">Copy LaTeX (qtree)</button>
-          <button class="btn" type="button" data-x="forest">Copy LaTeX (forest)</button>
-          <button class="btn" type="button" data-x="svg">Download SVG</button>
-          <button class="btn" type="button" data-x="png">Download PNG</button>
-          <button class="btn" type="button" data-x="link">Copy share link</button>
+          <button class="btn sm" type="button" data-x="brackets">Copy bracket notation</button>
+          <button class="btn sm" type="button" data-x="qtree">Copy LaTeX (qtree)</button>
+          <button class="btn sm" type="button" data-x="forest">Copy LaTeX (forest)</button>
+          <button class="btn sm" type="button" data-x="svg">Download SVG</button>
+          <button class="btn sm" type="button" data-x="png">Download PNG</button>
+          <button class="btn sm" type="button" data-x="link">Copy share link</button>
         </div>
       </details>
     </div>
   </section>
 
-  <section id="ans" class="panel" aria-labelledby="ansT" hidden>
-    <div class="row ans-head">
+  <section id="ans" class="card answer" aria-labelledby="ansT" hidden>
+    <div class="card-head ans-head">
+      <span class="step done" aria-hidden="true">✓</span>
       <h2 id="ansT"></h2>
-      <div class="row">
-        <button class="btn" type="button" id="prev" aria-label="Previous answer">‹</button>
-        <button class="btn" type="button" id="next" aria-label="Next answer">›</button>
-        <button class="btn" type="button" id="hide">Hide</button>
+      <div class="row nav">
+        <button class="btn sm" type="button" id="prev" aria-label="Previous reading">‹</button>
+        <button class="btn sm" type="button" id="next" aria-label="Next reading">›</button>
+        <button class="btn sm" type="button" id="hide">Hide</button>
       </div>
     </div>
-    <div class="tree-wrap">
+    <p id="ansN" class="hint" aria-live="polite"></p>
+    <div class="canvas tree-wrap">
       <svg id="ansSvg" width="100%" viewBox="0 0 680 200" role="img" aria-label="Correct tree"></svg>
     </div>
-    <p id="ansN" class="hint" aria-live="polite"></p>
+    <p id="ansB" class="brackets"></p>
     <details class="menu">
-      <summary class="btn">Export this answer</summary>
+      <summary class="btn sm">Export this reading</summary>
       <div class="menu-body" data-src="answer">
-        <button class="btn" type="button" data-x="brackets">Copy bracket notation</button>
-        <button class="btn" type="button" data-x="qtree">Copy LaTeX (qtree)</button>
-        <button class="btn" type="button" data-x="forest">Copy LaTeX (forest)</button>
-        <button class="btn" type="button" data-x="svg">Download SVG</button>
-        <button class="btn" type="button" data-x="png">Download PNG</button>
+        <button class="btn sm" type="button" data-x="brackets">Copy bracket notation</button>
+        <button class="btn sm" type="button" data-x="qtree">Copy LaTeX (qtree)</button>
+        <button class="btn sm" type="button" data-x="forest">Copy LaTeX (forest)</button>
+        <button class="btn sm" type="button" data-x="svg">Download SVG</button>
+        <button class="btn sm" type="button" data-x="png">Download PNG</button>
       </div>
     </details>
   </section>
 
-  <details class="panel help">
+  <details class="card help">
     <summary><h2>How it works</h2></summary>
     <ol>
-      <li><strong>Type a sentence</strong> (10 words or fewer) and press Analyze. Each word gets a part-of-speech tag: N, V, Det, Adj, Adv, P, Pro, Aux or Conj.</li>
-      <li><strong>Build bottom-up.</strong> Click one node and pick a label to wrap it (N → NP). Click two neighbouring nodes and pick a label to join them (Det + N → NP).</li>
-      <li><strong>Binary branching</strong> is enforced: every node has one or two children, never three. Only neighbours can be joined, so branches never cross.</li>
-      <li><strong>Check my tree</strong> compares your finished tree with every analysis the grammar allows. A red dashed outline means those words are not a constituent in the closest analysis; amber means the words are right but the label is not.</li>
+      <li><strong>Type a sentence</strong> (10 words or fewer) and press Analyze, or switch to <strong>Practice</strong> for graded sentences with points and a streak.</li>
+      <li><strong>Check the tags.</strong> Each word gets a part of speech. If one is wrong, change it.</li>
+      <li><strong>Build bottom-up.</strong> Select one node and pick a label to wrap it (N → NP), or two neighbouring nodes to join them (Det + N → NP).</li>
+      <li><strong>Binary branching</strong> is enforced: every node has one or two children, never three, and only neighbours can be joined, so branches never cross.</li>
+      <li><strong>Stuck?</strong> Hint shows the next correct step, or tells you which node to undo.</li>
+      <li><strong>Check my tree</strong> compares your tree with every analysis. Red dashed outline: those words are not a constituent. Amber: right words, wrong label.</li>
       <li><strong>Show answer</strong> lists all readings. For ambiguous sentences the pink arrow marks where the PP attaches.</li>
-      <li><strong>Commands</strong> such as “watch the giraffe” have no overt subject. Tick “Command” to add a silent subject ∅ (you) so the root is S instead of VP.</li>
-      <li><strong>Keyboard:</strong> Tab to a node, Enter or Space selects it, ← → move between nodes, number keys 1–8 apply the labels in order.</li>
+      <li><strong>Keyboard:</strong> Tab to a node, Enter or Space selects it, ← → move between nodes, number keys apply labels (shown on each button).</li>
     </ol>
-    <p class="hint">The grammar covers simple clauses: NP, VP, PP, N′ with adjectives, adverbs, auxiliaries (will, is, can…) and coordination with and / or / but, drawn as [NP [NP …] [ConjP [Conj and] [NP …]]].</p>
+    <h3>Conventions used</h3>
+    <ul class="conv">
+      <li>Adjectives: [N′ [Adj tall] [N girl]]; with a degree word: [N′ [AdjP [Adv very] [Adj tall]] [N man]].</li>
+      <li>Auxiliaries, <em>to</em> and copular <em>be</em> head a VP: [VP [Aux will] [VP …]]. Adjuncts attach below the auxiliary.</li>
+      <li>Ditransitives and <em>put</em> use V′: [VP [V′ [V gave] [NP him]] [NP a book]].</li>
+      <li>Clauses: [CP [C that] [S …]]; relative clauses adjoin to NP: [NP [NP the man] [CP [C who] [VP left]]].</li>
+      <li>Possessives: [NP [PossP [NP John] [Poss 's]] [N dog]]. Coordination: [NP [NP …] [ConjP [Conj and] [NP …]]].</li>
+      <li>Commands can take a silent subject ∅ (you), so the root is S rather than VP.</li>
+    </ul>
   </details>
 </main>
 
 <footer class="site">
-  <p>Syntax tree builder: a practice tool for linguistics students. Runs entirely in your browser; nothing is sent anywhere.</p>
+  <p>A practice tool for linguistics students. Runs entirely in your browser; nothing is sent anywhere. <a href="https://github.com/7amo2a2020/syntax-tree-builder">Source on GitHub</a></p>
 </footer>
 
 <script type="module" src="js/ui.js"></script>
