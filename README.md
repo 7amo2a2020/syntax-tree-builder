@@ -12,7 +12,9 @@ A practice tool for linguistics students: type a sentence, tag the words, and bu
 - **Hint** shows the next correct step, or which node to undo
 - **Check my tree** highlights wrong constituents (red dashed), wrong labels (amber) and names a missing node
 - **Show answer** runs a CKY chart parser and lists every reading; the pink arrow marks the PP attachment
-- Grammar covers NPs with adjectives and degree words (AdjP), PPs, auxiliaries and negation, infinitival *to*, ditransitives and *put* (V′), *that*-clauses (CP), relative clauses, possessives (PossP), coordination (ConjP) and commands with a silent subject
+- Grammar follows introductory textbook conventions (Carnie, Tallerman, Radford): NPs with adjectives, degree words, predeterminers, numerals and possessives; PPs; auxiliaries, negation, passives and infinitival *to*; ditransitives, *put*, object control and bare infinitives (V′); small clauses (SC); *that*-clauses, relative and reduced relative clauses, adverbial clauses; yes/no, wh- and embedded questions (C′, CP); coordination; comparatives; commands with a silent subject
+- If the guessed tags give no analysis, it re-tags ambiguous or unknown words automatically and says what it changed
+- Sentences up to 20 words
 - Export as bracket notation, LaTeX (qtree / forest), SVG or PNG; share link with sentence and tags
 - Keyboard operable, light and dark mode, works from 360px wide
 
@@ -30,7 +32,7 @@ npx http-server .
 npm test
 ```
 
-63 tests: parse counts and exact trees for 40+ textbook sentences, the tagger and tokenizer, binary-branching enforcement, check feedback, hints, and that every practice sentence has an analysis.
+113 tests: parse counts and exact trees for 90+ sentences, the tagger and tokenizer, binary-branching enforcement, check feedback, hints, and that every practice sentence has an analysis.
 
 ## Structure
 

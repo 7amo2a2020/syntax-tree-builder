@@ -1,13 +1,13 @@
 // DOM wiring.
 
 import { COL, LABELS, LABEL_KEYS, POSL, SILENT, guess, tokenize, display } from './lexicon.js';
-import { parse, str, describe, brackets, qtree, forest as forestTex, compare, nextStep } from './grammar.js';
+import { parse, analyze, str, describe, brackets, qtree, forest as forestTex, compare, nextStep } from './grammar.js';
 import { Builder } from './builder.js';
 import { renderTree, standaloneSvg, esc } from './render.js';
 import { LEVELS, pointsFor } from './practice.js';
 
 const $ = (id) => document.getElementById(id);
-const MAX_WORDS = 10;
+const MAX_WORDS = 20;
 const STORE_KEY = 'syntax-tree-builder:last';
 const SCORE_KEY = 'syntax-tree-builder:score';
 const SAMPLE = 'watch the giraffe with binoculars';
@@ -15,7 +15,7 @@ const SAMPLE = 'watch the giraffe with binoculars';
 const NAMES = {
   S: 'sentence', NP: 'noun phrase', VP: 'verb phrase', PP: 'prepositional phrase', 'N′': 'N-bar (adjective + noun)',
   'V′': 'V-bar (verb + first object)', AdjP: 'adjective phrase', AdvP: 'adverb phrase', CP: 'complementizer phrase (clause)',
-  ConjP: 'conjunction phrase', PossP: 'possessor phrase',
+  ConjP: 'conjunction phrase', PossP: 'possessor phrase', 'C′': 'C-bar (auxiliary in C + clause)', SC: 'small clause (him president, she happy)',
   N: 'noun', V: 'verb', Det: 'determiner', Adj: 'adjective', Adv: 'adverb', P: 'preposition', Pro: 'pronoun',
   Aux: 'auxiliary, infinitival to', Conj: 'conjunction', C: 'complementizer (that, who, which)', Poss: "possessive 's",
 };
@@ -116,15 +116,27 @@ function load(sentence, tags, imp) {
   $('inpMsg').textContent = '';
   if (!ws.length) { $('inpMsg').textContent = 'Type a sentence first.'; return false; }
   if (ws.length > MAX_WORDS) { $('inpMsg').textContent = 'Please use ' + MAX_WORDS + ' words or fewer (you have ' + ws.length + ').'; return false; }
-  const guessed = guess(ws);
-  const tg = tags && tags.length === ws.length && tags.every((t) => POSL.includes(t)) ? tags : guessed;
+  const userTags = tags && tags.length === ws.length && tags.every((t) => POSL.includes(t));
+  let tg = userTags ? tags : guess(ws);
+  // a command starts with a verb, possibly after "please" / an adverb
+  const firstNonAdv = tg.find((t) => t !== 'Adv');
+  // a command starts with a bare verb (watch…, please close…), not with an -ing or -ed form
+  const vi = tg.indexOf('V');
+  imper = typeof imp === 'boolean' ? imp : firstNonAdv === 'V' && vi <= 1 && !/(ing|ed)$/i.test(ws[vi] || '');
+  let changed = [];
+  if (!userTags) {
+    const prefix = imper ? { tags: ['NP'], words: [SILENT] } : undefined;
+    const r = analyze(ws, tg, prefix);
+    if (r.parses.length) { changed = r.changed.map((i) => ({ i, from: tg[i], to: r.tags[i] })); tg = r.tags; }
+  }
   base = ws.map((w, i) => ({ text: w, pos: tg[i] }));
-  imper = typeof imp === 'boolean' ? imp : tg[0] === 'V';
   $('imp').checked = imper;
   if (mode === 'free') $('inp').value = ws.join(' ');
   fresh();
   if (mode === 'free' && !getParses().length) {
-    say('Heads-up: the grammar finds no analysis with these tags. Check the tags, or the sentence may use a structure the tool does not cover yet.', 'err');
+    say('The grammar finds no analysis for this sentence, even after trying other tags. Check the tags; the sentence may use a structure the tool does not cover (see “How it works”).', 'err');
+  } else if (changed.length) {
+    say('Tags adjusted so the sentence fits the grammar: ' + changed.map((c) => '“' + ws[c.i] + '” ' + c.from + ' → ' + c.to).join(', ') + '. Change them back if you disagree.', 'tip');
   }
   return true;
 }

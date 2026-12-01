@@ -3,15 +3,15 @@
 /** Category colours: phrase labels are pale, lexical tags a deeper tint of the same hue. */
 export const COL = {
   S: '#C9C3F2', NP: '#F6C6D8', 'N′': '#E9C9A7', VP: '#FAD9A1', 'V′': '#F5E2BF', PP: '#BFE3B4',
-  AdjP: '#FFD9CC', AdvP: '#D6D3CA', CP: '#E6E0A8', ConjP: '#D3E3F7', PossP: '#EBD3F5',
+  AdjP: '#FFD9CC', AdvP: '#D6D3CA', CP: '#E6E0A8', 'C′': '#EFEBC4', SC: '#D9EFD0', ConjP: '#D3E3F7', PossP: '#EBD3F5',
   Det: '#E2B8F5', N: '#F2A9C6', V: '#F8C77A', P: '#A6D79A', Adj: '#F7A58F',
   Adv: '#BDBAAE', Pro: '#F7A0C0', Aux: '#E9C46A', Conj: '#A9C8EE', C: '#D4CC7A', Poss: '#D7A8E8',
 };
 
 /** Phrase labels offered as buttons in the builder, most common first. */
-export const LABELS = ['S', 'NP', 'VP', 'PP', 'N′', 'AdjP', 'AdvP', 'CP', 'ConjP', 'PossP', 'V′'];
+export const LABELS = ['S', 'NP', 'VP', 'PP', 'N′', 'AdjP', 'AdvP', 'CP', 'ConjP', 'PossP', 'V′', 'C′', 'SC'];
 /** Keyboard shortcut for each label, same order. */
-export const LABEL_KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-'];
+export const LABEL_KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-', '=', '['];
 
 /** Part-of-speech tags offered in each word's dropdown. */
 export const POSL = ['N', 'V', 'Det', 'Adj', 'Adv', 'P', 'Pro', 'Aux', 'Conj', 'C', 'Poss'];
@@ -30,6 +30,18 @@ export const PUT = new Set(['put', 'puts', 'putting', 'place', 'places', 'placed
 /** Verbs that take a clause (I think the dog left / I think that the dog left). */
 export const CLAUSAL = new Set(['think', 'thinks', 'thought', 'know', 'knows', 'knew', 'known', 'say', 'says', 'said', 'believe', 'believes', 'believed', 'hope', 'hopes', 'hoped', 'guess', 'guessed', 'feel', 'feels', 'felt', 'claim', 'claims', 'claimed', 'suspect', 'suspected', 'realise', 'realised', 'realize', 'realized', 'suppose', 'supposed', 'doubt', 'doubted', 'wonder', 'wondered', 'notice', 'noticed', 'hear', 'heard', 'see', 'saw', 'forget', 'forgot', 'remember', 'remembered', 'admit', 'admitted', 'announce', 'announced', 'tell', 'told', 'mean', 'meant', 'decide', 'decided', 'expect', 'expected', 'imagine', 'imagined', 'insist', 'insisted', 'learn', 'learned', 'agree', 'agreed', 'promise', 'promised', 'show', 'showed', 'prove', 'proved', 'fear', 'feared', 'assume', 'assumed', 'understand', 'understood', 'explain', 'explained', 'report', 'reported']);
 /** Wh-words that can introduce a relative clause with a subject gap (the man who left). */
+/** Subordinating conjunctions that introduce adverbial clauses (when she arrived, because it rained). */
+export const SUBORD = new Set(['because', 'although', 'though', 'while', 'when', 'if', 'unless', 'since', 'until', 'before', 'after', 'whereas', 'once']);
+/** Verbs that take an object and an infinitive (want him to leave). */
+export const OBJCTRL = new Set(['want', 'wants', 'wanted', 'ask', 'asks', 'asked', 'tell', 'tells', 'told', 'expect', 'expects', 'expected', 'allow', 'allows', 'allowed', 'persuade', 'persuaded', 'force', 'forced', 'need', 'needs', 'needed', 'like', 'likes', 'liked', 'advise', 'advised', 'encourage', 'encouraged', 'invite', 'invited', 'order', 'ordered', 'teach', 'taught', 'remind', 'reminded', 'warn', 'warned', 'help', 'helped']);
+/** Predeterminers: all the students, both my sisters, half the cake. */
+export const PREDET = new Set(['all', 'both', 'half', 'such', 'what', 'quite']);
+/** Verbs that take a small clause: elected [him president], kept [the door open], consider [her smart]. */
+export const SCVERBS = new Set(['elect', 'elects', 'elected', 'consider', 'considers', 'considered', 'keep', 'keeps', 'kept', 'find', 'finds', 'found', 'make', 'makes', 'made', 'call', 'calls', 'called', 'name', 'names', 'named', 'paint', 'paints', 'painted', 'appoint', 'appointed', 'declare', 'declared', 'leave', 'leaves', 'left', 'get', 'gets', 'got', 'like', 'likes', 'liked', 'want', 'wants', 'wanted', 'prefer', 'preferred', 'believe', 'believed', 'think', 'thought', 'judge', 'judged', 'crown', 'crowned', 'drive', 'drove', 'turn', 'turned', 'push', 'pushed', 'set', 'hold', 'held']);
+/** Verbs with a bare infinitive after the object: let [me] [go], made [him] [cry], saw [her] [dance]. */
+export const BAREINF = new Set(['let', 'lets', 'make', 'makes', 'made', 'help', 'helps', 'helped', 'have', 'has', 'had', 'see', 'sees', 'saw', 'watch', 'watched', 'hear', 'heard', 'feel', 'felt', 'notice', 'noticed']);
+/** Nouns that can head a bare NP adverbial: every evening, last week, this morning. */
+export const TEMPORAL = new Set(['day', 'days', 'week', 'weeks', 'month', 'months', 'year', 'years', 'morning', 'mornings', 'evening', 'evenings', 'night', 'nights', 'time', 'times', 'weekend', 'weekends', 'summer', 'winter', 'spring', 'autumn', 'today', 'tomorrow', 'yesterday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday', 'afternoon', 'hour', 'hours', 'minute', 'minutes', 'moment', 'while']);
 const WH = new Set(['who', 'which', 'whom', 'that', 'whose']);
 
 const NAMES = 'john mary sam bill sue tom anna peter paul lisa kim alex ali ahmed sara sarah mohamed muhammad omar hana max emma noah liam olivia sophia james david michael chris jane bob alice fatima layla yusuf leo mia ben lucy jack kate susan robert linda maria hans anne lena felix chomsky';
@@ -96,10 +108,31 @@ add('Pro', 'i you he she it we they him them me us her myself yourself himself h
 add('P', PREP);
 add('Aux', 'will would can could should must may might shall do does did is are was were am be been being has have had \'s \'re \'m \'ve \'ll \'d');
 add('Conj', 'and or but nor');
+add('Det', 'such');
+add('N', 'stranger strangers');
+add('Det', 'one two three four five six seven eight nine ten eleven twelve twenty hundred thousand half');
+add('C', 'because although though while when if unless since until before after whereas once');
+add('Adv', 'where when why how');
 add('C', 'that whether if who whom which');
 add('Poss', '\'s \'');
 add('Adj', ADJ);
+// comparatives and superlatives: tall -> taller, tallest; big -> bigger; happy -> happier
+ADJ.split(/\s+/).filter(Boolean).forEach((a) => {
+  if (a.length > 7 || /(ful|ous|ing|ed|ive)$/.test(a)) return;
+  let stem = a;
+  if (/e$/.test(a)) stem = a.slice(0, -1);
+  else if (/[^aeiou]y$/.test(a)) stem = a.slice(0, -1) + 'i';
+  else if (/^[^aeiou]*[aeiou][^aeiouwxy]$/.test(a)) stem = a + a[a.length - 1];
+  addOne('Adj', stem + 'er');
+  addOne('Adj', stem + 'est');
+});
+add('Adj', 'better best worse worst more less fun able sorry glad asleep awake');
 add('Adv', ADV);
+add('Adv', 'so');
+add('P', 'than up down off out');
+add('Adv', 'up down off out away back please');
+add('Pro', 'this that these those mine yours hers ours theirs');
+add('N', 'english arabic german french spanish italian chinese japanese russian turkish evening morning night meeting building wedding painting feeling beginning ending ceiling king ring string thing nothing something everything anything spring');
 VERBS.split(/\s+/).filter(Boolean).forEach((v) => inflectVerb(v).forEach((f) => addOne('V', f)));
 add('V', IRREG);
 add('N', NAMES);
@@ -108,7 +141,7 @@ add('N', PLURAL_IRREG);
 // Words that are nouns in this list but also verbs or adjectives elsewhere keep both.
 add('N', 'watch look saw duck paint run walk play love dance drink kick push visit smile laugh help call work dream cook rain fish hope plan need answer order check',);
 add('N', 'today tomorrow yesterday');
-add('Adj', 'left right');
+add('Adj', 'left right much many few little');
 
 const NAME_SET = new Set(NAMES.split(/\s+/));
 export const isName = (w) => NAME_SET.has(w.toLowerCase());
@@ -147,7 +180,25 @@ export function guess(words) {
     let t = o[0];
     const word = lw[i];
 
-    if (word === 'to') {
+    const NOM = ['i', 'you', 'he', 'she', 'it', 'we', 'they', 'there'];
+    const NUM = /^\d+$/.test(word) || ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'twenty', 'hundred', 'thousand'].includes(word);
+    if (NUM) {
+      // two dogs -> Det ; at nine -> N
+      t = next.includes('N') || next.includes('Adj') ? 'Det' : 'N';
+    } else if (word === 'please' && (i === 0 || i === words.length - 1)) {
+      t = 'Adv';
+    } else if ((word === 'what' || word === 'who' || word === 'whom') && i === 0) {
+      // wh-question: What did you see? Who saw the dog?
+      t = 'Pro';
+    } else if (['where', 'when', 'why', 'how'].includes(word) && (next.includes('Aux') || i === 0 && next.includes('V'))) {
+      t = 'Adv';
+    } else if (o.includes('C') && o.includes('P') && word !== 'that') {
+      // before/after/since/until: C when a clause follows (before she left), P before a noun phrase
+      t = NOM.includes(lw[i + 1] || '') ? 'C' : 'P';
+    } else if (word === 'there' && next.includes('Aux') && (i === 0 || tags[i - 1] === 'Conj')) {
+      // existential there is the subject: [S [NP [Pro there]] [VP is …]]
+      t = 'Pro';
+    } else if (word === 'to') {
       // "to leave" is the infinitive marker, "to the park" a preposition
       t = next.includes('V') && !next.includes('Det') && !next.includes('Pro') && !isName(lw[i + 1] || '') && !(next[0] === 'N' && !next.includes('V')) ? 'Aux' : 'P';
     } else if (word === "'s") {
@@ -159,7 +210,7 @@ export function guess(words) {
       t = (next[0] === 'N' && !isName(nx)) || next[0] === 'Adj' ? 'Det' : 'C';
     } else if (word === 'which' || word === 'what' || word === 'whose') {
       t = prev === 'N' || prev === 'Pro' ? 'C' : 'Det';
-      if (word === 'what') t = 'Det';
+      if (word === 'what') t = next.includes('N') || next.includes('Adj') ? 'Det' : 'Pro';
     } else if (o.length > 1) {
       if (o.includes('Det') && o.includes('Pro')) {
         t = (next.includes('N') || next.includes('Adj')) && !next.includes('V') ? 'Det' : (next[0] === 'N' || next[0] === 'Adj') ? 'Det' : 'Pro';
@@ -174,6 +225,9 @@ export function guess(words) {
         // fast, hard, early, late, pretty: Adv after a verb, Adj before a noun
         t = next.includes('N') || next.includes('Adj') ? 'Adj' : prev === 'V' || prev === 'Adv' || (prev === 'N' && hasV()) ? 'Adv' : o[0];
         if (word === 'pretty' && (next.includes('Adj') || next.includes('Adv'))) t = 'Adv';
+      } else if (o.includes('Det') && o.includes('Adj')) {
+        // too much / very many / so few: quantity adjective after a degree word, otherwise a determiner
+        t = DEGREE.has(lw[i - 1] || '') ? 'Adj' : 'Det';
       } else if (o.includes('Adj') && o.includes('N')) {
         t = next.includes('N') && !next.includes('V') ? 'Adj' : prev === 'Det' || prev === 'Adj' ? 'N' : o[0];
       } else if (o.includes('Adj') && o.includes('V')) {
@@ -188,7 +242,7 @@ export function guess(words) {
         t = next.includes('Det') || next.includes('N') || next.includes('Pro') ? 'P' : 'Adv';
       } else if (o.includes('P') && o.includes('V')) {
         // like: "I like tea" V ; "like a bird" P
-        t = prev === 'Pro' || prev === 'N' || prev === 'Aux' ? 'V' : 'P';
+        t = prev === 'Pro' || prev === 'N' || prev === 'Aux' || prev === 'Adv' ? 'V' : 'P';
       }
     } else if (!known(word) && t === 'N' && (prev === 'Pro' || prev === 'Aux') && !/(ed|ing)$/.test(word)) {
       // unknown word right after a subject pronoun or an auxiliary is most likely a verb

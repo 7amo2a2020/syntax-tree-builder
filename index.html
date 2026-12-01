@@ -49,7 +49,7 @@
 
     <div id="freeBar">
       <form class="row" id="sentenceForm">
-        <label for="inp" class="sr-only">Sentence (10 words or fewer)</label>
+        <label for="inp" class="sr-only">Sentence (20 words or fewer)</label>
         <input id="inp" type="text" autocomplete="off" spellcheck="false" placeholder="Type an English sentence, e.g. the dog chased the cat">
         <button class="btn pri" type="submit">Analyze</button>
       </form>
@@ -146,8 +146,8 @@
   <details class="card help">
     <summary><h2>How it works</h2></summary>
     <ol>
-      <li><strong>Type a sentence</strong> (10 words or fewer) and press Analyze, or switch to <strong>Practice</strong> for graded sentences with points and a streak.</li>
-      <li><strong>Check the tags.</strong> Each word gets a part of speech. If one is wrong, change it.</li>
+      <li><strong>Type a sentence</strong> (20 words or fewer) and press Analyze, or switch to <strong>Practice</strong> for graded sentences with points and a streak.</li>
+      <li><strong>Check the tags.</strong> Each word gets a part of speech. If the first guess gives no analysis, the tool tries other tags for ambiguous or unknown words and tells you what it changed. You can always change a tag yourself.</li>
       <li><strong>Build bottom-up.</strong> Select one node and pick a label to wrap it (N → NP), or two neighbouring nodes to join them (Det + N → NP).</li>
       <li><strong>Binary branching</strong> is enforced: every node has one or two children, never three, and only neighbours can be joined, so branches never cross.</li>
       <li><strong>Stuck?</strong> Hint shows the next correct step, or tells you which node to undo.</li>
@@ -156,14 +156,17 @@
       <li><strong>Keyboard:</strong> Tab to a node, Enter or Space selects it, ← → move between nodes, number keys apply labels (shown on each button).</li>
     </ol>
     <h3>Conventions used</h3>
+    <p class="hint">The analyses follow the simplified phrase-structure trees of introductory syntax textbooks (Carnie, <em>Syntax: A Generative Introduction</em>; Tallerman, <em>Understanding Syntax</em>; Radford), with S instead of TP and strictly binary branching.</p>
     <ul class="conv">
-      <li>Adjectives: [N′ [Adj tall] [N girl]]; with a degree word: [N′ [AdjP [Adv very] [Adj tall]] [N man]].</li>
-      <li>Auxiliaries, <em>to</em> and copular <em>be</em> head a VP: [VP [Aux will] [VP …]]. Adjuncts attach below the auxiliary.</li>
-      <li>Ditransitives and <em>put</em> use V′: [VP [V′ [V gave] [NP him]] [NP a book]].</li>
-      <li>Clauses: [CP [C that] [S …]]; relative clauses adjoin to NP: [NP [NP the man] [CP [C who] [VP left]]].</li>
-      <li>Possessives: [NP [PossP [NP John] [Poss 's]] [N dog]]. Coordination: [NP [NP …] [ConjP [Conj and] [NP …]]].</li>
-      <li>Commands can take a silent subject ∅ (you), so the root is S rather than VP.</li>
+      <li><strong>Noun phrases:</strong> [NP [Det the] [N′ [Adj tall] [N girl]]]; degree words form AdjP: [AdjP [Adv very] [Adj tall]], [AdjP [Adv too] [Adj much]]; predeterminers: [NP [Det all] [NP the students]]; possessives: [NP [PossP [NP John] [Poss 's]] [N dog]].</li>
+      <li><strong>Verb phrases:</strong> auxiliaries, <em>to</em> and copular <em>be</em> head a VP: [VP [Aux will] [VP …]]; adjuncts attach below the auxiliary, pre-verbal adverbs above post-verbal adjuncts.</li>
+      <li><strong>Two complements</strong> use V′: [VP [V′ [V gave] [NP him]] [NP a book]], [VP [V′ [V put] [NP it]] [PP on the table]], [VP [V′ [V wants] [NP him]] [VP to leave]], [VP [V′ [V let] [NP me]] [VP go]].</li>
+      <li><strong>Small clauses</strong> (SC): elected [SC him president], kept [SC the door open].</li>
+      <li><strong>Clauses:</strong> [CP [C that] [S …]]; relative clauses adjoin to NP: [NP [NP the man] [CP [C who] [VP left]]]; reduced relatives: [NP [NP the man] [VP reading a paper]]; adverbial clauses adjoin to S: [S [S we left] [CP [C when] [S she arrived]]].</li>
+      <li><strong>Questions:</strong> the auxiliary sits in C: [CP [C′ [Aux did] [S you see it]]], [CP [NP what] [C′ [Aux did] [S you see]]], is [SC she happy]; embedded: know [CP where [S the station is]].</li>
+      <li><strong>Coordination:</strong> [NP [NP …] [ConjP [Conj and] [NP …]]]. <strong>Commands</strong> can take a silent subject ∅ (you), so the root is S rather than VP.</li>
     </ul>
+    <p class="hint">Not covered yet: correlatives (<em>the more…the more</em>), clefts, inversion for emphasis, and some idioms and phrasal verbs (treated as verb + PP). If a sentence gets no analysis, check the tags first.</p>
   </details>
 </main>
 
