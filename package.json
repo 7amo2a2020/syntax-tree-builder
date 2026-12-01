@@ -1,0 +1,11 @@
+{
+  "name": "syntax-tree-builder",
+  "version": "1.0.0",
+  "description": "Practise drawing binary-branching syntax trees in the browser.",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node --test"
+  },
+  "license": "MIT"
+}
