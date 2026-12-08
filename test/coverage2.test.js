@@ -1,15 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { guess, tokenize, SILENT } from '../js/lexicon.js';
-import { analyze, brackets } from '../js/grammar.js';
+import { analyzeSentence, brackets } from '../js/grammar.js';
 
 /** Analyze like the UI: guessed tags, re-tagging fallback, silent subject for commands. */
 function run(s) {
   const w = tokenize(s);
-  const g = guess(w);
-  const first = g.find((t) => t !== 'Adv');
-  const imper = first === 'V' && g.indexOf('V') <= 1 && !/(ing|ed)$/.test(w[g.indexOf('V')]);
-  return analyze(w, g, imper ? { tags: ['NP'], words: [SILENT] } : undefined);
+  return analyzeSentence(w, guess(w));
 }
 
 // Each sentence must get an analysis; where given, the exact first tree is checked too.

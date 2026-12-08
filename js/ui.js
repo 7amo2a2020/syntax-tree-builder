@@ -1,7 +1,7 @@
 // DOM wiring.
 
 import { COL, LABELS, LABEL_KEYS, POSL, SILENT, guess, tokenize, display } from './lexicon.js';
-import { parse, analyze, str, describe, brackets, qtree, forest as forestTex, compare, nextStep, compareTags } from './grammar.js';
+import { parse, analyze, analyzeSentence, str, describe, brackets, qtree, forest as forestTex, compare, nextStep, compareTags } from './grammar.js';
 import { Builder } from './builder.js';
 import { renderTree, standaloneSvg, esc } from './render.js';
 import { LEVELS, pointsFor } from './practice.js';
@@ -134,11 +134,14 @@ function load(sentence, tags, imp) {
   if (!ws.length) { $('inpMsg').textContent = 'Type a sentence first.'; return false; }
   if (ws.length > MAX_WORDS) { $('inpMsg').textContent = 'Please use ' + MAX_WORDS + ' words or fewer (you have ' + ws.length + ').'; return false; }
   const guessed = guess(ws);
-  // a command starts with a bare verb (watch…, please close…), not with an -ing or -ed form
-  const firstNonAdv = guessed.find((t) => t !== 'Adv');
-  const vi = guessed.indexOf('V');
-  imper = typeof imp === 'boolean' ? imp : firstNonAdv === 'V' && vi <= 1 && !/(ing|ed)$/i.test(ws[vi] || '');
-  const r = analyze(ws, guessed, imper ? { tags: ['NP'], words: [SILENT] } : undefined);
+  // one shared analysis (also used by the tests): re-tagging and the command reading with a silent subject ∅
+  let r = analyzeSentence(ws, guessed);
+  imper = r.imper;
+  if (typeof imp === 'boolean' && imp !== imper) {
+    // the user (or a share link) asked for / against the silent subject explicitly
+    imper = imp;
+    r = analyze(ws, r.tags, imper ? { tags: ['NP'], words: [SILENT] } : undefined);
+  }
   key = r.tags;
   const given = autoTag && tags && tags.length === ws.length && tags.every((t) => POSL.includes(t)) ? tags : null;
   base = ws.map((w, i) => ({ text: w, pos: autoTag ? (given ? given[i] : key[i]) : '' }));
@@ -496,7 +499,7 @@ function restore(skipUrl) {
   }
   try {
     const st = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
-    if (st && st.s && load(st.s, st.t, st.imp)) return;
+    if (st && st.s && load(st.s, st.t)) return; // re-analyze; a stale saved ∅ setting must not override the analysis
   } catch { /* ignore */ }
   load(SAMPLE);
 }

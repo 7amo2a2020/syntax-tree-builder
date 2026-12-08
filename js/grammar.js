@@ -31,6 +31,7 @@ const recursiveBar = (n) => n.kids.length === 2 && (n.kids[0].label === n.label 
 /** X′ with two daughters (anything but the bare [X′ X] used under adjunction). */
 const branchingBar = (n) => n.kids.length === 2;
 
+const PRONOUNS = new Set(['i', 'you', 'he', 'she', 'it', 'we', 'they', 'me', 'him', 'us', 'them', 'myself', 'yourself', 'himself', 'herself', 'itself', 'ourselves', 'themselves']);
 const POSS = new Set(['my', 'your', 'his', 'her', 'its', 'our', 'their', 'whose']);
 /** A possessor NP ends in 's / s' or is a possessive pronoun: [NP [NP [N Mary's]] [N house]]. */
 const isPossessor = (np) => { const w = low(lastLeaf(np).word); return /'s$|s'$/.test(w) || POSS.has(w); };
@@ -45,6 +46,10 @@ const ACOMP = new Set(['curious', 'glad', 'angry', 'apparent', 'obvious', 'fond'
 const INTRANS_P = new Set(['near', 'away', 'down', 'up', 'out', 'off', 'inside', 'outside', 'around', 'back', 'behind', 'below', 'above', 'underneath', 'downstairs', 'upstairs', 'abroad']);
 const SPEC_ADV_BLOCK = new Set(['yesterday', 'today', 'tomorrow', 'tonight', 'now', 'soon', 'later', 'here', 'there', 'home', 'away', 'back', 'out', 'up', 'down', 'off', 'together', 'again', 'too', 'well', 'hard', 'fast', 'early', 'late']);
 const notDegree = (n) => !DEGREE.has(headWord(n));
+/** An infinitival VP: [VP [Aux to] [VP …]]. It cannot be the predicate of a main clause. */
+const isInf = (vp) => vp.label === 'VP' && low(firstWord(vp)) === 'to' && vp.kids[0] && vp.kids[0].label === 'Aux';
+/** Verbs that take an infinitive complement (want to leave, try to help). After other verbs a to-infinitive is a purpose adjunct. */
+const INFCOMP = new Set(['want', 'wants', 'wanted', 'try', 'tries', 'tried', 'hope', 'hopes', 'hoped', 'decide', 'decides', 'decided', 'need', 'needs', 'needed', 'like', 'likes', 'liked', 'love', 'loves', 'loved', 'begin', 'begins', 'began', 'start', 'starts', 'started', 'plan', 'plans', 'planned', 'agree', 'agrees', 'agreed', 'refuse', 'refuses', 'refused', 'seem', 'seems', 'seemed', 'expect', 'expects', 'expected', 'learn', 'learns', 'learned', 'forget', 'forgets', 'forgot', 'promise', 'promises', 'promised', 'manage', 'manages', 'managed', 'fail', 'fails', 'failed', 'offer', 'offers', 'offered', 'prefer', 'prefers', 'preferred', 'hate', 'hates', 'hated', 'intend', 'intended', 'choose', 'chose', 'attempt', 'attempted', 'wish', 'wished', 'ask', 'asked', 'become', 'became', 'continue', 'continued', 'pretend', 'pretended', 'deserve', 'deserved', 'appear', 'appeared', 'tend', 'tended', 'happen', 'happened', 'used', 'have', 'has', 'had', 'ought', 'dare', 'dared', 'mean', 'meant', 'struggle', 'struggled', 'afford', 'arrange', 'arranged', 'claim', 'claimed', 'help', 'helped', 'prepare', 'prepared']);
 
 /** Is this PP a complement of the noun? Only of-PPs: the student [of physics], a map [of Oklahoma]. */
 const nComp = (pp) => pHead(pp) === 'of';
@@ -61,7 +66,7 @@ export const BIN = [
   ['NP', 'N', 'PP', (l, r) => nComp(r)],                                  // [NP maps [PP of Oklahoma]]
   ['N′', 'N', 'PP', (l, r) => nComp(r)],
   ['N′', 'N′', 'PP', (l, r) => !nComp(r)],                                // adjunct: [N′ [N′ student of linguistics] [PP with the pink tablet]]
-  ['N′', 'AP', 'N′', (l, r) => !(r.kids.length === 2 && r.kids[0].label === 'N′')], // adjunct: [N′ [AP tall] [N′ girl]]; AP attaches below post-nominal adjuncts
+  ['N′', 'AP', 'N′', (l, r) => !(r.kids.length === 2 && r.kids[0].label === 'N′') && !PRONOUNS.has(headWord(r))], // adjunct: [N′ [AP tall] [N′ girl]]; AP attaches below post-nominal adjuncts
   ['N′', 'N′', 'CP', (l, r) => r.kids[0] && r.kids[0].label === 'C' && isWh(r.kids[0].word)], // relative clause
   ['N′', 'N′', 'VP', (l, r) => /ing$/.test(low(firstWord(r))) && firstLeaf(r).label === 'V'],  // [N′ [N′ man] [VP reading a paper]]
   ['NP', 'Det', 'NP', (l, r) => PREDET.has(low(l.word)) && r.kids[0] && r.kids[0].label === 'Det'], // [NP all [NP the students]]
@@ -75,12 +80,15 @@ export const BIN = [
   ['VP', 'V', 'CP', (l, r) => r.kids.length === 2 && r.kids[1].label === 'S' && (['that', 'whether', 'if'].includes(low(r.kids[0].word)) || (r.kids[0].label !== 'C' && CLAUSAL.has(headWord(l))))],
   ['V′', 'V', 'CP', (l, r) => r.kids.length === 2 && r.kids[1].label === 'S' && ['that', 'whether', 'if'].includes(low(r.kids[0].word))],
   ['VP', 'V', 'S', (l, r) => CLAUSAL.has(headWord(l)) && !['me', 'him', 'her', 'us', 'them'].includes(low(firstWord(r)))],
-  ['VP', 'V', 'VP', (l, r) => low(firstWord(r)) === 'to'],                // want [VP to leave]
+  ['VP', 'V', 'VP', (l, r) => INFCOMP.has(headWord(l)) && isInf(r)],    // want [VP to leave] (infinitive complement)
+  ['V′', 'V', 'VP', (l, r) => INFCOMP.has(headWord(l)) && isInf(r)],
   ['VP', 'V', 'SC', (l, r) => SCVERBS.has(headWord(l)) && r.kids[1].label !== 'PP'],
   // second complements and adjuncts: [V′ [V′ V NP] PP]
   ['V′', 'V′', 'PP', (l, r) => !(l.kids.length === 1 && PPCOMP.has(headWord(l))) && !(l.kids.length === 2 && l.kids[1].label === 'AP' && aComp(l.kids[1], r))], // a PP the adjective takes stays in the AP
   ['V′', 'V′', 'NP', (l, r) => (l.kids.length === 2 && l.kids[1].label === 'NP' && l.kids[0].label === 'V' && DITRANS.has(headWord(l))) || TEMPORAL.has(low(lastLeaf(r).word))],
   ['V′', 'V′', 'AdvP'],
+  // infinitive of purpose is an adjunct: [V′ [V′ select one node] [VP to wrap it]]
+  ['V′', 'V′', 'VP', (l, r) => isInf(r) && !(l.kids.length === 1 && INFCOMP.has(headWord(l)))],
   ['V′', 'V′', 'VP', (l, r) => l.kids.length === 2 && l.kids[1].label === 'NP' && ((OBJCTRL.has(headWord(l)) && low(firstWord(r)) === 'to') || (BAREINF.has(headWord(l)) && firstLeaf(r).label === 'V' && low(firstWord(r)) !== 'to'))],
   // auxiliaries and infinitival to (not covered in Syntax I): [VP [Aux will] [VP …]]
   ['VP', 'Aux', 'VP'],
@@ -97,7 +105,7 @@ export const BIN = [
   ['PP', 'Deg', 'P', (l, r) => INTRANS_P.has(low(r.word))],               // [PP almost in]
   ['PP', 'Deg', 'P′', (l, r) => branchingBar(r)],                          // [PP almost [P′ in the house]]
   // ---------- clauses ----------
-  ['S', 'NP', 'VP'],                                                      // [S [NP the student] [VP read the book]]
+  ['S', 'NP', 'VP', (l, r) => !isInf(r)],                                // [S [NP the student] [VP read the book]]; never *[S one node [VP to wrap it]]
   ['CP', 'C', 'S', (l) => low(l.word) !== 'who'],
   ['CP', 'C', 'VP', (l) => isWh(l.word)],                                 // the man [CP who [VP left]]
   ['CP', 'AdvP', 'S', (l) => ['where', 'when', 'why', 'how'].includes(headWord(l))], // know [CP where [S the station is]]
@@ -221,9 +229,9 @@ export function analyze(words, guessed, prefix = { tags: [], words: [] }) {
   const opts = words.map((w, i) => {
     const lw = w.toLowerCase();
     let o = courseOptions(w).slice();
-    if (!LEX[lw]) o = o.concat(['N', 'V', 'A', 'Adv']);
+    if (!LEX[lw]) o = o.concat(/ly$/.test(lw) ? ['N', 'V', 'A', 'Adv'] : ['V', 'N', 'A']); // an unknown word is an adverb only if it ends in -ly
     if (/ing$/.test(lw)) o.push('N');           // gerund: running is fun
-    if (o.every((t) => ['N', 'V', 'A', 'Adv'].includes(t))) o.push('N', 'V', 'A');
+    if (LEX[lw] && o.every((t) => ['N', 'V'].includes(t))) o.push('V', 'N');  // a known noun/verb may switch between N and V, never to A or Adv
     return [...new Set(o)].filter((t) => t !== guessed[i]);
   });
   const idx = opts.map((o, i) => (o.length ? i : -1)).filter((i) => i >= 0)
@@ -284,6 +292,37 @@ function stealsComplement(t) {
     n.kids.forEach(walk);
   })(t);
   return bad;
+}
+
+/**
+ * Analyze a whole sentence the way the UI does: guessed tags, re-tagging fallback, and the command reading
+ * (silent subject ∅) whenever the first word can be a verb. A command reading wins when it needs no
+ * more tag changes than the other reading: “Select one node to wrap it” = [S ∅ [VP select …]].
+ * @returns {{tags:string[], parses:object[], changed:number[], imper:boolean}}
+ */
+export function analyzeSentence(words, guessed) {
+  const lw0 = (words[0] || '').toLowerCase();
+  const firstAdv = guessed[0] === 'Adv' && words.length > 1 ? 1 : 0;      // please close the door
+  const vi = firstAdv;
+  const w = (words[vi] || '').toLowerCase();
+  const canBeVerb = guessed[vi] === 'V' || courseOptions(words[vi] || '').includes('V') || !LEX[w];
+  const bareForm = !/(ing|ed)$/.test(w) && !/'s$/.test(w);
+  const silent = { tags: ['NP'], words: [SILENT] };
+  const plain = guessed[0] === 'V' && bareForm ? null : analyze(words, guessed);
+  let cmd = null;
+  if (canBeVerb && bareForm && words.length > 1 && !['i', 'you', 'he', 'she', 'it', 'we', 'they', 'there', 'this', 'that'].includes(lw0)) {
+    const g = guessed.slice();
+    const forced = g[vi] !== 'V';
+    g[vi] = 'V';
+    const r = analyze(words, g, silent);
+    if (r.parses.length) cmd = { ...r, changed: forced ? [vi, ...r.changed.filter((i) => i !== vi)] : r.changed, imper: true };
+  }
+  // Forcing an unknown first word to V is not counted as a change: a sentence-initial unknown word followed by
+  // its object is far more likely an imperative verb than an adjective or a noun.
+  const cost = (r, forcedUnknown) => r.changed.length - (forcedUnknown ? 1 : 0);
+  if (cmd && (!plain || !plain.parses.length || cost(cmd, !LEX[w] && cmd.changed[0] === vi) <= plain.changed.length)) return cmd;
+  if (plain) return { ...plain, imper: false };
+  return { tags: guessed, parses: [], changed: [], imper: false };
 }
 
 /** Describe the adjunct PPs of a reading: “with…” modifies giraffe (N′). Complements are not listed. Empty string if none. */
