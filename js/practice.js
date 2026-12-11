@@ -2,9 +2,22 @@
 
 export const LEVELS = [
   {
+    id: 'syntax2',
+    name: 'Syntax II',
+    blurb: 'TP and T, CP, questions (Move), relative clauses',
+    sentences: [
+      'The student will read the book', 'the hikers found the shortcut', 'The fans hope that the team won',
+      'The policeman watches the boy with the binoculars', 'Should those guys leave', 'Which languages can Jerry speak',
+      'What will they talk about', 'the friend who Leslie visited', 'some people who live in Arizona',
+      'Should the students have finished the project', 'Have the students finished the project',
+      'The student of linguistics knows that the student of physics with the tattoo will read a paper in the garden',
+      'Did you see the dog', 'Who saw the dog', 'I think that the dog left', 'the book that I read was good',
+    ],
+  },
+  {
     id: 'slides',
-    name: 'Slides',
-    blurb: 'Examples from the Syntax I slides',
+    name: 'Syntax I',
+    blurb: 'Phrases and X′: examples from the Syntax I slides',
     sentences: [
       'the student read the book', 'a map of Oklahoma', 'always protect the environment', 'quite fond of wine', 'almost in the house',
       'never overeat', 'maps of Oklahoma', "the child's bicycle", "Mary's house", 'the children will stop at the corner',

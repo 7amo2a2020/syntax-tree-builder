@@ -2,22 +2,28 @@
 
 /** Category colours: phrase labels are pale, lexical tags a deeper tint of the same hue. */
 export const COL = {
-  S: '#C9C3F2', NP: '#F6C6D8', 'N′': '#E9C9A7', VP: '#FAD9A1', 'V′': '#F5E2BF', PP: '#BFE3B4', 'P′': '#D8EFD1',
+  TP: '#C9C3F2', 'T′': '#DCD7F7', T: '#B3A9EA', S: '#C9C3F2', NP: '#F6C6D8', 'N′': '#E9C9A7', VP: '#FAD9A1', 'V′': '#F5E2BF', PP: '#BFE3B4', 'P′': '#D8EFD1',
   AP: '#FFD9CC', 'A′': '#FBE6DD', AdvP: '#D6D3CA', CP: '#E6E0A8', 'C′': '#EFEBC4', ConjP: '#D3E3F7', SC: '#D9EFD0',
   Det: '#E2B8F5', N: '#F2A9C6', V: '#F8C77A', P: '#A6D79A', A: '#F7A58F', Adv: '#BDBAAE', Deg: '#CDB79E',
   Aux: '#E9C46A', Conj: '#A9C8EE', C: '#D4CC7A',
 };
 
 /** Phrase labels offered as buttons in the builder, most common first. */
-export const LABELS = ['S', 'NP', 'VP', 'AP', 'PP', 'AdvP', 'N′', 'V′', 'A′', 'P′', 'CP', 'ConjP', 'C′', 'SC'];
+export const LABELS = ['TP', 'T′', 'NP', 'VP', 'AP', 'PP', 'AdvP', 'N′', 'V′', 'A′', 'P′', 'CP', 'C′', 'C', 'ConjP', 'SC'];
 /** Keyboard shortcut for each label, same order. */
-export const LABEL_KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-', '=', '[', ']'];
+export const LABEL_KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-', '=', '[', ']', ';', "'"];
 
 /** Part-of-speech tags offered in each word's dropdown. */
-export const POSL = ['N', 'V', 'A', 'Adv', 'P', 'Det', 'Deg', 'Aux', 'Conj', 'C'];
+export const POSL = ['N', 'V', 'A', 'Adv', 'P', 'Det', 'Deg', 'T', 'Aux', 'Conj', 'C'];
 
 /** Silent subject token used for commands. */
 export const SILENT = '∅';
+/** Null elements the analysis inserts (Syntax II): empty T, +Q / +Rel in C, traces. */
+export const NULLS = new Set(['∅', '+Pst', '−Pst', '+Q', '+Rel', 't']);
+export const MODALS = new Set(['will', 'would', 'can', 'could', 'should', 'must', 'may', 'might', 'shall', "'ll", "'d", 'wo', 'ca']);
+export const DO = new Set(['do', 'does', 'did']);
+/** Non-modal auxiliaries: verbs (V) that take a VP complement and raise to T. */
+export const AUXV = new Set(['have', 'has', 'had', "'ve", 'be', 'is', 'are', 'was', 'were', 'am', 'been', 'being', "'s", "'re", "'m"]);
 
 // ---------------------------------------------------------------- word lists
 
@@ -44,7 +50,7 @@ export const BAREINF = new Set(['let', 'lets', 'make', 'makes', 'made', 'help', 
 export const TEMPORAL = new Set(['day', 'days', 'week', 'weeks', 'month', 'months', 'year', 'years', 'morning', 'mornings', 'evening', 'evenings', 'night', 'nights', 'time', 'times', 'weekend', 'weekends', 'summer', 'winter', 'spring', 'autumn', 'today', 'tomorrow', 'yesterday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday', 'afternoon', 'hour', 'hours', 'minute', 'minutes', 'moment', 'while']);
 const WH = new Set(['who', 'which', 'whom', 'that', 'whose']);
 
-const NAMES = 'john mary sam bill sue tom anna peter paul lisa kim alex ali ahmed sara sarah mohamed muhammad omar hana max emma noah liam olivia sophia james david michael chris jane bob alice fatima layla yusuf leo mia ben lucy jack kate susan robert linda maria hans anne lena felix chomsky';
+const NAMES = 'jerry leslie tom bill sue andy chris rita john mary sam bill sue tom anna peter paul lisa kim alex ali ahmed sara sarah mohamed muhammad omar hana max emma noah liam olivia sophia james david michael chris jane bob alice fatima layla yusuf leo mia ben lucy jack kate susan robert linda maria hans anne lena felix chomsky';
 
 // Regular verbs (base form); inflections are generated.
 const VERBS = 'select click choose highlight underline circle translate summarize summarise paraphrase identify replace combine merge split drag drop insert delete remove type label tag mark copy paste draw build complete describe explain compare analyze analyse parse wrap unwrap group sort match rewrite list name define classify determine decide join enter press tap scroll swipe zoom search fill submit upload download share save print rotate resize edit update review revise practise practice repeat learn memorize memorise pronounce spell conjugate decline form create design test try check use apply follow add watch look love like kick visit follow push open sleep walk laugh arrive smile chase paint play help call work cook dance jump talk walk climb kiss miss hug want need start stop wait listen answer ask carry cry try study enjoy order clean close fill finish wash wish touch reach turn learn return travel jog move live hate dress share smell taste shout scream whisper borrow change check collect count cover decide deliver destroy enter explain fix happen hope hurry invite join kill knock land lick mark marry mention notice pick plan plant pull rain remember rescue roll rush save scratch search ski sneeze stay steal stare stuff surprise thank tie trust use visit warn water wave wonder yell agree allow annoy appear arrange attack attend avoid bake bark believe boil bounce brush burn chew clap cough crash cross drop dry escape fail fear film float fold greet grab guess hammer hand heat hunt jail kneel last lift load lock mend nod obey own paste pat pause perform phone pray prefer press print promise protect punch race reply report rob rub scrub shave sign ski slip smash snow sniff solve spell spill spray squeeze stamp step stir suggest test text tickle trap trip type unlock vanish wander watch weigh whistle wink wipe wrap yawn zip accept admire admit adopt advise afford bathe beg behave blink block bomb book bow box breathe bump calculate camp chop claim coach compare complain confess connect consider contain continue copy correct crawl cure cycle damage dare deceive delay depend describe desert deserve develop disagree disappear discover dislike divide doubt drag drown earn educate employ empty encourage end entertain examine excite excuse exercise exist expand expect explode fancy fax fetch fit flash flood flow flower fool force form frighten gather gaze glow glue grate grease grin grip groan guarantee guard guide hang harm hate haunt head heap hook hop hover hum identify ignore imagine impress improve include increase inform inject injure instruct intend interest interfere interrupt introduce invent irritate itch jam jog joke judge juggle kneel label lean level license lighten like list man manage march match matter measure melt memorise milk mine mix moan moor mourn mug multiply murder nail name nest note number obtain occur offend offer open overflow pack paddle park part pass pedal peel peep permit pinch place plant please plug point poke polish pop possess post pour practise precede preach pretend prevent prick produce program provide pump puncture punish queue question raise realise receive recognise record reduce reflect refuse regret reign reject rejoice relax release rely remain remind remove repair repeat replace request retire rhyme rinse risk rock rot ruin rule sack sail satisfy scare scold scorch scrape screw seal settle shelter shiver shock shop signal sin sip skip slap slow smoke snatch snore soothe sound spare spark sparkle spoil spot sprout squash squeak squeal stain start step stitch strap strengthen strip stroke suck suffer suit supply support suppose surround suspect suspend switch tame tap tease telephone tempt terrify thaw tick time tip tour tow trace trade train transport treat tremble trot trouble tug tumble twist undress unfasten unite unpack untidy vanish wail wait warm wash waste wave whip whirl wobble wreck wriggle x-ray yawn zoom';
@@ -268,6 +274,7 @@ function guessRaw(words) {
 const CLITIC_S = new Set(['he', 'she', 'it', 'that', 'there', 'what', 'who', 'where', 'here', 'how', 'let']);
 const POSS_PRON = new Set(['my', 'your', 'his', 'her', 'its', 'our', 'their', 'whose']);
 const BE = new Set(['is', 'are', 'was', 'were', 'am', 'be', 'been', 'being', "'s", "'re", "'m"]);
+const WH_WORDS = new Set(['what', 'who', 'whom', 'which', 'whose', 'where', 'when', 'why', 'how']);
 const DEG_WORDS = new Set([...DEGREE, 'almost', 'more', 'less', 'most', 'least', 'not', "n't", 'how']);
 
 /** Map one internal tag to the course's tag set (Syntax I): pronouns and possessives → N, Adj → A. */
@@ -285,8 +292,10 @@ export function courseOptions(word) {
   const lw = word.toLowerCase();
   const o = tagsFor(word).map((t) => toCourseTag(t, lw));
   if (DEG_WORDS.has(lw)) o.push('Deg', 'Adv');
-  if (BE.has(lw)) o.push('V');
-  return [...new Set(o)];
+  if (BE.has(lw) || AUXV.has(lw)) o.push('V');
+  if (MODALS.has(lw)) return ['T'];
+  if (DO.has(lw)) o.push('T', 'V');
+  return [...new Set(o.map((t) => (t === 'Aux' ? (lw === 'to' ? 'Aux' : AUXV.has(lw) ? 'V' : DO.has(lw) ? 'T' : 'T') : t)))];
 }
 
 /** Guess course tags: run the context rules, then apply the course conventions. */
@@ -307,12 +316,23 @@ export function guess(words) {
     // degree words specify A, Adv or P: [AP very tall], [AdvP very quickly], [PP almost in]
     if ((t === 'Adv' || t === 'Det') && DEG_WORDS.has(lw[i]) && lw[i] !== 'not' && lw[i] !== "n't" && modifiable(i + 1)) tags[i] = 'Deg';
   });
-  // be + complement is the main verb (is/became [AP angry]); be + verb is an auxiliary (is reading)
+  // a capitalised unknown word inside the sentence is a name: Jerry, Leslie
+  tags.forEach((t, i) => { if (i > 0 && /^[A-Z]/.test(words[i]) && !LEX[lw[i]]) tags[i] = 'N'; });
+  // Syntax II: modals sit in T; do is T when it supports another verb or is fronted (do-support);
+  // have / be are verbs, also as auxiliaries ([VP [V have] [VP finished …]]); only infinitival "to" stays Aux.
   tags.forEach((t, i) => {
-    if (t !== 'Aux' || !BE.has(lw[i])) return;
-    let j = i + 1;
-    while (lw[j] === 'not' || lw[j] === "n't" || tags[j] === 'Adv' && tags[j + 1] === 'V') j++;
-    if (tags[j] !== 'V' && tags[j] !== undefined) tags[i] = 'V';
+    const w = lw[i];
+    if (MODALS.has(w)) { tags[i] = 'T'; return; }
+    if (DO.has(w)) {
+      let j = i + 1;
+      while (lw[j] === 'not' || lw[j] === "n't") j++;
+      const next = tags[j];
+      // fronted (Did you…? / What did you…?) or supporting a verb (did not leave) → T; otherwise the main verb (did her homework)
+      const fronted = i === 0 || (WH_WORDS.has(lw[0]) && i <= 2 && tags.slice(1, i).every((x) => x === 'N' || x === 'A'));
+      tags[i] = next === 'V' || next === 'Adv' || j > i + 0 && (lw[i + 1] === 'not' || lw[i + 1] === "n't") || (fronted && ['N', 'Det', 'A'].includes(next)) ? 'T' : 'V';
+      return;
+    }
+    if (t === 'Aux' && w !== 'to') tags[i] = 'V';
   });
   // "not" before an adjective: [AP [Deg not] [A happy]]
   tags.forEach((t, i) => { if ((lw[i] === 'not' || lw[i] === "n't") && tags[i + 1] === 'A') tags[i] = 'Deg'; });
@@ -346,5 +366,6 @@ export function tokenize(sentence) {
 
 /** How a word is shown on screen. */
 export const display = (w) => (w === SILENT ? '∅ (you)' : w);
+export const isNull = (w) => NULLS.has(w);
 
 export const isWh = (w) => WH.has(String(w).toLowerCase());

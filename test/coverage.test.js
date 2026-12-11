@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { guess, tokenize } from '../js/lexicon.js';
-import { parse, brackets } from '../js/grammar.js';
+import { analyzeSentence, brackets } from '../js/grammar.js';
 
-const tree = (s) => { const w = tokenize(s); return parse(guess(w), w); };
+const tree = (s) => { const w = tokenize(s); return analyzeSentence(w, guess(w)).parses; };
 
 // [sentence, number of readings]
 const CASES = [

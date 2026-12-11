@@ -57,11 +57,12 @@
       <div class="row samples">
         <span id="tryLabel">Try:</span>
         <span class="row" role="group" aria-labelledby="tryLabel">
-          <button class="btn sm" type="button" data-s="The student read the book">the student read…</button>
-          <button class="btn sm" type="button" data-s="the student of linguistics with the pink tablet">the student of linguistics…</button>
-          <button class="btn sm" type="button" data-s="Chris put the muffler on the car">Chris put the muffler…</button>
-          <button class="btn sm" type="button" data-s="the man became very angry">became very angry</button>
-          <button class="btn sm" type="button" data-s="watch the giraffe with binoculars">watch the giraffe…</button>
+          <button class="btn sm" type="button" data-s="The student will read the book">the student will read…</button>
+          <button class="btn sm" type="button" data-s="The policeman watches the boy with the binoculars">the policeman watches…</button>
+          <button class="btn sm" type="button" data-s="Which languages can Jerry speak?">Which languages can…?</button>
+          <button class="btn sm" type="button" data-s="the friend who Leslie visited">the friend who…</button>
+          <button class="btn sm" type="button" data-s="The fans hope that the team won">hope that…</button>
+          <button class="btn sm" type="button" data-s="a map of Oklahoma">a map of Oklahoma</button>
         </span>
       </div>
     </div>
@@ -129,6 +130,7 @@
       <div class="row nav">
         <button class="btn sm" type="button" id="prev" aria-label="Previous reading">‹</button>
         <button class="btn sm" type="button" id="next" aria-label="Next reading">›</button>
+        <button class="btn sm" type="button" id="dsBtn" aria-pressed="false" hidden title="Show the tree before Move (deep structure)">D-structure</button>
         <button class="btn sm" type="button" id="hide">Hide</button>
       </div>
     </div>
@@ -150,7 +152,7 @@
   </section>
 
   <details class="card notes">
-    <summary><h2>Course notes · Syntax I</h2></summary>
+    <summary><h2>Course notes · Syntax I &amp; II</h2></summary>
     <div class="notes-grid">
       <section>
         <h3>Categories of words</h3>
@@ -194,8 +196,18 @@
         </table>
         <p class="hint">Adjectives: fond [of wine], curious [about China]. Prepositions: (got) down, in [the house], down [into the cellar].</p>
       </section>
+      <section class="wide">
+        <h3>Syntax II: sentences, Merge and Move</h3>
+        <p><strong>Merge</strong> is binary and recursive: two elements combine into a new one, which is the input of the next Merge ([PP in [NP the house]]). <strong>Move</strong> displaces an element and leaves a <strong>trace</strong> t. Merge builds the <strong>D-structure</strong>; Move derives the <strong>S-structure</strong>.</p>
+        <p><strong>T(ense) is the head of the sentence:</strong> [TP NP [T′ T VP]]. All sentences have tense (*Tom bake a cake); T hosts the tense feature (+Pst, −Pst) or a modal, which has inherent tense.</p>
+        <p><strong>Complex clauses:</strong> the complementizer (that, if, for, whether) heads the embedded clause: The fans hope [CP that the team won]. CPs are complements of hope, believe, know, think, remember, convince, admit, tell …</p>
+        <p><strong>Polar questions:</strong> +Q in C attracts the auxiliary (<strong>inversion</strong>); it leaves a trace in T that cannot be reoccupied: Should those guys t leave? <strong>Wh-questions:</strong> inversion plus <strong>wh-movement</strong> to Spec-CP: Which languages can Jerry t speak t?</p>
+        <p><strong>Restrictive relative clauses</strong> modify a head noun and restrict it; they start with that or a wh-word, which moves to Spec-CP next to +Rel: the friend [CP who +Rel Leslie visited t].</p>
+        <p><strong>Verb raising:</strong> in French every verb raises to T; in English only auxiliaries do (Should the students have finished …? / Have the students t finished …? but *Have the students should finished …).</p>
+        <p><strong>Universals vs parameters:</strong> categories, Merge and Move are universal; parameters must be learned, e.g. the head–complement parameter (head first or last) and the wh-parameter (wh-words move, or stay in situ).</p>
+      </section>
     </div>
-    <p class="hint">Source: slides “Syntax I” (Dr. Lea Fricke, Orientierungskurs Introduction to Linguistics, 25 Nov 2026); figures from O'Grady, Archibald, Aronoff &amp; Rees-Miller (2017), <em>Contemporary Linguistics</em>, 7th ed.</p>
+    <p class="hint">Sources: slides “Syntax I” (25 Nov 2026) and “Syntax II” (8 Dec 2026), Dr. Lea Fricke, Orientierungskurs Introduction to Linguistics; figures from O'Grady, Archibald, Aronoff &amp; Rees-Miller (2017), <em>Contemporary Linguistics</em>, 7th ed.</p>
   </details>
 
   <details class="card help">
@@ -218,9 +230,13 @@
       <li><strong>Names and pronouns are N:</strong> [NP [N Mary]], [NP [N she]]. <strong>Possessives</strong> are NPs in the specifier of NP: [NP [NP the child's] [N bicycle]], [NP [NP [N his]] [N car]].</li>
       <li><strong>Complements</strong> (obligatory, non-iterative) are sisters of the head: the student [of physics], put [the muffler] [on the car], fond [of wine]. <strong>Adjuncts</strong> (optional, iterative) are sisters of X′: [N′ [N′ student of linguistics] [PP with the pink tablet]], [V′ [V′ read a book] [PP in the garden]]. Adjectives before a noun are adjuncts: [N′ [AP tall] [N′ girl]].</li>
       <li><strong>Two complements</strong> stack inside V′: [V′ [V′ [V put] [NP the muffler]] [PP on the car]], [V′ [V′ handed the man] [NP a map]].</li>
-      <li><strong>Sentence:</strong> [S NP VP], as on slide 9.</li>
+      <li><strong>Sentence (Syntax II):</strong> T is the head: [TP NP [T′ T VP]]. T hosts a modal ([T will]) or, without one, the tense feature: [T +Pst] found, [T −Pst] watches. The tool adds this empty T for you, as a dashed box.</li>
+      <li><strong>Embedded clauses:</strong> the complementizer heads the clause: [CP [C that] TP]; CPs are complements of verbs like hope, know, think.</li>
+      <li><strong>Questions (Move):</strong> polar questions: [CP [C [T should] [C +Q]] [TP those guys [T′ [T t] [VP leave]]]] (inversion leaves a trace t). Wh-questions also move the wh-phrase to Spec-CP: [CP [NP which languages] [C′ [C [T can] [C +Q]] [TP Jerry [T′ [T t] [VP speak [NP t]]]]]]. Press <em>D-structure</em> in the answer to see the tree before Move.</li>
+      <li><strong>Relative clauses:</strong> [NP the [N′ [N friend] [CP [NP who] [C′ [C +Rel] [TP Leslie [T′ +Pst [VP visited [NP t]]]]]]]] (Figures 5.28-5.30).</li>
+      <li><strong>Auxiliaries:</strong> modals and do are T; have and be are verbs with a VP complement: [VP [V have] [VP finished the project]]. Fronted, they leave traces in T (and V).</li>
     </ul>
-    <p class="hint"><strong>Beyond Syntax I</strong> (not on these slides; the tool uses simple placeholders until your course covers them): auxiliaries [VP [Aux will] [VP …]], infinitives (complement: [VP want [VP to leave]]; purpose adjunct: [V′ [V′ select one node] [VP to wrap it]]), clauses [CP [C that] [S …]], relative clauses as N′ adjuncts, questions with C′, small clauses (SC), coordination [XP [XP …] [ConjP [Conj and] [XP …]]], and a silent subject ∅ for commands.</p>
+    <p class="hint"><strong>Beyond the slides</strong> (simple placeholders until your course covers them): infinitival to [VP [Aux to] VP] (complement: want [VP to leave]; purpose adjunct: [VP [V′ select one node] [VP to wrap it]]), adverbial clauses [TP [TP …] [CP [C when] TP]], small clauses (SC), coordination [XP [XP …] [ConjP [Conj and] [XP …]]], and commands with a silent subject ∅ (tick the box, or start with a capital letter). A lowercase phrase without a full stop is analysed as a phrase (VP, NP …).</p>
   </details>
 </main>
 

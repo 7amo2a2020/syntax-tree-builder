@@ -1,7 +1,7 @@
 // DOM wiring.
 
 import { COL, LABELS, LABEL_KEYS, POSL, SILENT, guess, tokenize, display } from './lexicon.js';
-import { parse, analyze, analyzeSentence, str, describe, brackets, qtree, forest as forestTex, compare, nextStep, compareTags } from './grammar.js';
+import { parse, analyze, analyzeSentence, isAdjunction, dStructure, str, describe, brackets, qtree, forest as forestTex, compare, nextStep, compareTags } from './grammar.js';
 import { Builder } from './builder.js';
 import { renderTree, standaloneSvg, esc } from './render.js';
 import { LEVELS, pointsFor } from './practice.js';
@@ -12,15 +12,19 @@ const STORE_KEY = 'syntax-tree-builder:last';
 const SCORE_KEY = 'syntax-tree-builder:score';
 const SAMPLE = 'watch the giraffe with binoculars';
 
+const NULL_NAMES = {
+  '∅': 'silent subject (you)', '+Pst': 'empty T: past tense', '−Pst': 'empty T: present (non-past) tense',
+  '+Q': 'question feature in C; it attracts the auxiliary', '+Rel': 'relative feature in C', t: 'trace: the position an element moved from',
+};
 const NAMES = {
-  S: 'sentence', NP: 'noun phrase', VP: 'verb phrase', AP: 'adjective phrase', PP: 'prepositional phrase', AdvP: 'adverb phrase',
+  TP: 'tense phrase: the sentence, headed by T', 'T′': 'T-bar: T + VP', NP: 'noun phrase', VP: 'verb phrase', AP: 'adjective phrase', PP: 'prepositional phrase', AdvP: 'adverb phrase',
   'N′': 'N-bar: N + complement, or N′ + adjunct', 'V′': 'V-bar: V + complement, or V′ + adjunct',
   'A′': 'A-bar: A + complement', 'P′': 'P-bar: P + complement',
   CP: 'clause introduced by a subordinating conjunction', ConjP: 'conjunction + conjunct (coordination)',
-  'C′': 'C-bar: fronted auxiliary + clause (questions)', SC: 'small clause (elected [him president])',
+  'C′': 'C-bar: C + TP, below a specifier (wh-phrase, relative pronoun)', SC: 'small clause (elected [him president])',
   N: 'noun (also names and pronouns)', V: 'verb', A: 'adjective', Adv: 'adverb', P: 'preposition', Det: 'determiner (a, the, this, some)',
-  Deg: 'degree word (very, quite, almost, too)', Aux: 'auxiliary (will, have, be; infinitival to)', Conj: 'coordinating conjunction (and, or, but)',
-  C: 'subordinating conjunction (that, whether, because, who)',
+  Deg: 'degree word (very, quite, almost, too)', Conj: 'coordinating conjunction (and, or, but)',
+  C: 'complementizer (that, if, for, whether, because) or the null +Q / +Rel; as a label: C hosting the moved T', T: 'tense: a modal (will, can, should), do, or the empty +Pst / −Pst', Aux: 'infinitival to',
 };
 
 let base = [];        // [{text, pos}] the user's words
@@ -31,7 +35,10 @@ let parses = null;
 let ai = 0;           // answer index
 let marks = null;     // feedback outlines from the last check
 let hinted = [];      // node ids outlined by the last hint
+let showD = false;    // answer panel shows the D-structure (before Move)
 let key = [];         // answer-key tags for the user's words
+let layout = null;    // answer-key token layout: words plus null elements (empty T, +Q, +Rel, traces, ∅)
+let keyParses = [];   // the answer trees
 let tagMarks = {};    // word index -> 'ok' | 'bad' after "Check tags"
 let autoTag = false;  // fill in tags automatically?
 const AUTO_KEY = 'syntax-tree-builder:autotag';
@@ -41,7 +48,7 @@ const left = () => base.filter((t) => !t.pos).length;
 
 // practice state
 let mode = 'free';
-let level = 'slides';
+let level = 'syntax2';
 let round = null;     // { sentence, hints, revealed, solved }
 let score = { pts: 0, streak: 0, solved: 0 };
 
@@ -88,15 +95,15 @@ function drawTokens() {
   $('tokens').innerHTML = tokens
     .map((t, i) => {
       const w = esc(display(t.text));
-      const bi = i - (imper ? 1 : 0);
+      const bi = t.wi;
       const mk = t.fixed ? '' : tagMarks[bi] || '';
       const ctl = t.fixed
-        ? '<span class="fixed" title="silent subject">NP</span>'
+        ? '<span class="fixed" title="' + esc(NULL_NAMES[t.text] || 'null element') + '">' + esc(t.pos) + '</span>'
         : '<select data-i="' + bi + '" aria-label="Part of speech for “' + w + '”' + (mk === 'ok' ? ', correct' : mk === 'bad' ? ', not correct' : '') + '" title="' + esc(NAMES[t.pos] || 'choose a part of speech') + '">' +
           '<option value=""' + (t.pos ? '' : ' selected') + '>?</option>' +
           POSL.map((p) => '<option value="' + p + '"' + (p === t.pos ? ' selected' : '') + '>' + p + '</option>').join('') + '</select>';
       const markTxt = mk === 'ok' ? '✓' : mk === 'bad' ? '✗' : '';
-      const cls = 'chip' + (!t.pos ? ' empty' : '') + (mk ? ' ' + mk : '');
+      const cls = 'chip' + (t.fixed ? ' null' : '') + (!t.pos ? ' empty' : '') + (mk ? ' ' + mk : '');
       return '<div class="' + cls + '"><i class="dot" style="background:' + (COL[t.pos] || 'transparent') + '" aria-hidden="true"></i><span>' + w + '</span>' + ctl + (markTxt ? '<span class="mark" aria-hidden="true">' + markTxt + '</span>' : '') + '</div>';
     })
     .join('');
@@ -112,7 +119,9 @@ function drawLabels() {
 
 // ---------- state ----------
 function mkTokens() {
-  tokens = imper ? [{ text: SILENT, pos: 'NP', fixed: true }].concat(base) : base.slice();
+  // words in surface order, with the null elements of the answer key (empty T, +Q, +Rel, traces, ∅) in place
+  const L = layout || (imper ? [{ text: SILENT, pos: 'NP', fixed: true }] : []).concat(base.map((_, i) => ({ wi: i })));
+  tokens = L.map((t) => (t.wi !== undefined ? { text: base[t.wi].text, pos: base[t.wi].pos, wi: t.wi } : { text: t.text, pos: t.pos, fixed: true }));
 }
 
 function fresh() {
@@ -135,14 +144,18 @@ function load(sentence, tags, imp) {
   if (ws.length > MAX_WORDS) { $('inpMsg').textContent = 'Please use ' + MAX_WORDS + ' words or fewer (you have ' + ws.length + ').'; return false; }
   const guessed = guess(ws);
   // one shared analysis (also used by the tests): re-tagging and the command reading with a silent subject ∅
-  let r = analyzeSentence(ws, guessed);
-  imper = r.imper;
-  if (typeof imp === 'boolean' && imp !== imper) {
+  // lowercase input without final punctuation counts as a phrase (VP, NP …) rather than a command
+  const phrase = !/^\s*[A-Z]/.test(sentence) && !/[.!?]\s*$/.test(sentence);
+  let r = analyzeSentence(ws, guessed, { phrase });
+  if (typeof imp === 'boolean' && imp !== r.imper) {
     // the user (or a share link) asked for / against the silent subject explicitly
-    imper = imp;
-    r = analyze(ws, r.tags, imper ? { tags: ['NP'], words: [SILENT] } : undefined);
+    const forced = analyzeSentence(ws, r.tags, { imper: imp });
+    if (forced.parses.length || !r.parses.length) r = forced;
   }
+  imper = r.imper;
   key = r.tags;
+  layout = r.layout;
+  keyParses = r.parses;
   const given = autoTag && tags && tags.length === ws.length && tags.every((t) => POSL.includes(t)) ? tags : null;
   base = ws.map((w, i) => ({ text: w, pos: autoTag ? (given ? given[i] : key[i]) : '' }));
   tagMarks = {};
@@ -157,7 +170,7 @@ function load(sentence, tags, imp) {
 }
 
 // the answer always comes from the answer-key tags, not from the user's tags
-const getParses = () => parses || (parses = parse((imper ? ['NP'] : []).concat(key), words()));
+const getParses = () => keyParses;
 const clearFeedback = () => { marks = null; hinted = []; };
 
 // ---------- actions ----------
@@ -329,12 +342,25 @@ function showAns() {
   $('ansN').textContent = p.length > 1
     ? 'This sentence is ambiguous.' + (d ? ' The pink arrow marks the adjunct PP.' : '') + ' Use ‹ › to compare the readings.'
     : '';
-  const r = renderTree({ words: words(), roots: [t], markerId: 'ar2', highlight: (p, k) => k.label === 'PP' && p.kids[0].label === p.label && p.label.endsWith('′') });
+  // D-structure (slides II 17-19): the tree before Move, for questions and relative clauses
+  const ds = dStructure(t);
+  $('dsBtn').hidden = !ds;
+  if (!ds) showD = false;
+  $('dsBtn').setAttribute('aria-pressed', String(showD));
+  $('dsBtn').textContent = showD ? 'S-structure' : 'D-structure';
+  const shown = showD ? ds.tree : t;
+  if (showD) {
+    $('ansT').textContent += ' · D-structure (before Move)';
+    $('ansN').textContent = 'D-structure: the result of Merge. The wh-phrase is still in its original position and the auxiliary is still in T. Press S-structure to see the result of Move (inversion, wh-movement) with traces t.';
+  } else if (ds) {
+    $('ansN').textContent = ($('ansN').textContent ? $('ansN').textContent + ' ' : '') + 'Elements moved here (Move leaves a trace t). Press D-structure to see the tree before Move.';
+  }
+  const r = renderTree({ words: showD ? ds.words : words(), roots: [shown], markerId: 'ar2', highlight: (p, k) => k.label === 'PP' && isAdjunction(p) && p.kids[1] === k });
   const svg = $('ansSvg');
   sizeSvg(svg, r);
-  svg.setAttribute('aria-label', 'Correct tree: ' + brackets(t));
+  svg.setAttribute('aria-label', (showD ? 'D-structure: ' : 'Correct tree: ') + brackets(shown));
   svg.innerHTML = r.markup;
-  $('ansB').textContent = brackets(t);
+  $('ansB').textContent = brackets(shown);
 }
 
 // ---------- practice ----------
@@ -467,7 +493,7 @@ async function doExport(kind, src) {
     note((await copyText(text)) ? name + ' copied.' : 'Could not copy automatically. Here it is: ' + text);
     return;
   }
-  const svgText = standaloneSvg({ words: words(), roots, markerId: 'ax', highlight: src === 'answer' ? (p, k) => k.label === 'PP' && p.kids[0].label === p.label && p.label.endsWith('′') : null });
+  const svgText = standaloneSvg({ words: words(), roots, markerId: 'ax', highlight: src === 'answer' ? (p, k) => k.label === 'PP' && isAdjunction(p) && p.kids[1] === k : null });
   const m = svgText.match(/width="([\d.]+)" height="([\d.]+)"/);
   const fname = 'syntax-tree-' + base.slice(0, 4).map((t) => t.text.toLowerCase().replace(/[^a-z0-9]/g, '')).join('-');
   if (kind === 'svg') {
@@ -511,7 +537,10 @@ $('sentenceForm').addEventListener('submit', (e) => {
 });
 document.querySelectorAll('[data-s]').forEach((btn) => btn.addEventListener('click', () => load(btn.dataset.s)));
 $('imp').addEventListener('change', () => {
-  imper = $('imp').checked;
+  // re-analyse with / without the silent subject, keeping the tags the user already chose
+  const saved = base.map((t) => t.pos);
+  load(base.map((t) => t.text).join(' '), null, $('imp').checked);
+  base.forEach((t, i) => (t.pos = saved[i]));
   fresh();
   say('Tree reset.');
 });
@@ -583,6 +612,7 @@ $('hint').addEventListener('click', giveHint);
 $('check').addEventListener('click', check);
 $('show').addEventListener('click', () => {
   ai = 0;
+  showD = false;
   showAns();
   $('ans').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 });
@@ -591,6 +621,7 @@ $('hide').addEventListener('click', () => {
   $('show').focus();
 });
 $('prev').addEventListener('click', () => { ai--; showAns(); });
+$('dsBtn').addEventListener('click', () => { showD = !showD; showAns(); });
 $('next').addEventListener('click', () => { ai++; showAns(); });
 document.querySelectorAll('.menu-body').forEach((m) =>
   m.addEventListener('click', (e) => {

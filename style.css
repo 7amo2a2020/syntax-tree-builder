@@ -282,3 +282,9 @@ footer.site { margin-top: 22px; color: var(--text-2); font-size: 13px; text-alig
 .mini caption { text-align: left; font-weight: 600; font-size: 12.5px; color: var(--text-2); margin-bottom: 4px; }
 .mini th, .mini td { border-bottom: 1px solid var(--border); padding: 4px 6px; text-align: left; vertical-align: top; }
 .mini th { font-weight: 600; color: var(--text-2); }
+
+/* null elements of Syntax II (empty T, +Q, +Rel, traces) in the tag row */
+.chip.null { background: transparent; border-style: dashed; color: var(--text-2); font-style: italic; }
+.chip.null .fixed { font-style: normal; }
+
+.notes-grid .wide { grid-column: 1 / -1; }

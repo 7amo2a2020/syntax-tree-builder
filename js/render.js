@@ -1,6 +1,6 @@
 // SVG layout and drawing. Pure: returns markup, never touches the DOM.
 
-import { COL, display } from './lexicon.js';
+import { COL, display, isNull } from './lexicon.js';
 
 export const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -70,8 +70,12 @@ export function renderTree(o) {
       lines += edge(nd.x, y + 15, nd.x, wy - 17, false);
       const w = ww[nd.col];
       wordsSvg +=
-        '<rect x="' + (nd.x - w / 2) + '" y="' + (wy - 13) + '" width="' + w + '" height="26" rx="5" fill="#B1EBF0" stroke="#5fb9c1" stroke-width="0.8"/>' +
-        '<text x="' + nd.x + '" y="' + wy + '" text-anchor="middle" dominant-baseline="central" font-size="14" fill="#0b3c40">' + esc(display(nd.word)) + '</text>';
+        (isNull(nd.word)
+          // null elements (empty T, +Q, +Rel, traces, ∅) are not pronounced: dashed outline, italic
+          ? '<rect x="' + (nd.x - w / 2) + '" y="' + (wy - 13) + '" width="' + w + '" height="26" rx="5" fill="none" stroke="#5fb9c1" stroke-width="1" stroke-dasharray="4 3"/>' +
+            '<text x="' + nd.x + '" y="' + wy + '" text-anchor="middle" dominant-baseline="central" font-size="14" font-style="italic" style="fill:var(--line)">' + esc(display(nd.word)) + '</text>'
+          : '<rect x="' + (nd.x - w / 2) + '" y="' + (wy - 13) + '" width="' + w + '" height="26" rx="5" fill="#B1EBF0" stroke="#5fb9c1" stroke-width="0.8"/>' +
+            '<text x="' + nd.x + '" y="' + wy + '" text-anchor="middle" dominant-baseline="central" font-size="14" fill="#0b3c40">' + esc(display(nd.word)) + '</text>');
     }
     const mark = marks && marks.get(nd);
     const isRoot = interactive && roots.includes(nd);
@@ -94,7 +98,7 @@ export function renderTree(o) {
   const defs =
     '<defs><marker id="' + markerId + '" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">' +
     '<path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>';
-  return { markup: defs + lines + wordsSvg + pills, width: W, height: H, colW: cw };
+  return { markup: (defs + lines + wordsSvg + pills).replace(/var\(--line\)/g, lineColor === 'var(--line)' ? 'var(--line)' : lineColor), width: W, height: H, colW: cw };
 }
 
 /** Standalone SVG document (concrete colours, white background) for download. */

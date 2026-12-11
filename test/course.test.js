@@ -8,7 +8,7 @@ const trees = (s) => { const w = tokenize(s); return analyze(w, guess(w)).parses
 
 const SLIDES = {
   // slide 9
-  'The student read the book': '[S [NP [Det The] [N student]] [VP [V read] [NP [Det the] [N book]]]]',
+  'The student read the book': '[TP [NP [Det The] [N student]] [T′ [T +Pst] [VP [V read] [NP [Det the] [N book]]]]]',
   // slide 29, Figure 5.4: head, specifier and complement
   'a map of Oklahoma': '[NP [Det a] [N′ [N map] [PP [P of] [NP [N Oklahoma]]]]]',
   'always protect the environment': '[VP [Adv always] [V′ [V protect] [NP [Det the] [N environment]]]]',
@@ -30,15 +30,15 @@ const SLIDES = {
   "Mary's house": "[NP [NP [N Mary's]] [N house]]",
   'his car': '[NP [NP [N his]] [N car]]',
   // slides 33-36, Tables 5.5-5.8: complement options
-  'The rabbit vanished': '[S [NP [Det The] [N rabbit]] [VP [V vanished]]]',
-  'The professor proved the theorem': '[S [NP [Det The] [N professor]] [VP [V proved] [NP [Det the] [N theorem]]]]',
-  'The man became very angry': '[S [NP [Det The] [N man]] [VP [V became] [AP [Deg very] [A angry]]]]',
-  'The dog dashed to the door': '[S [NP [Det The] [N dog]] [VP [V dashed] [PP [P to] [NP [Det the] [N door]]]]]',
-  'We handed the man a map': '[S [NP [N We]] [VP [V′ [V′ [V handed] [NP [Det the] [N man]]] [NP [Det a] [N map]]]]]',
-  'She gave a diploma to the student': '[S [NP [N She]] [VP [V′ [V′ [V gave] [NP [Det a] [N diploma]]] [PP [P to] [NP [Det the] [N student]]]]]]',
-  'We bought a hat for Andy': '[S [NP [N We]] [VP [V′ [V′ [V bought] [NP [Det a] [N hat]]] [PP [P for] [NP [N Andy]]]]]]',
-  'Chris put the muffler on the car': '[S [NP [N Chris]] [VP [V′ [V′ [V put] [NP [Det the] [N muffler]]] [PP [P on] [NP [Det the] [N car]]]]]]',
-  'I talked to a doctor about Sue': '[S [NP [N I]] [VP [V′ [V′ [V talked] [PP [P to] [NP [Det a] [N doctor]]]] [PP [P about] [NP [N Sue]]]]]]',
+  'The rabbit vanished': '[TP [NP [Det The] [N rabbit]] [T′ [T +Pst] [VP [V vanished]]]]',
+  'The professor proved the theorem': '[TP [NP [Det The] [N professor]] [T′ [T +Pst] [VP [V proved] [NP [Det the] [N theorem]]]]]',
+  'The man became very angry': '[TP [NP [Det The] [N man]] [T′ [T +Pst] [VP [V became] [AP [Deg very] [A angry]]]]]',
+  'The dog dashed to the door': '[TP [NP [Det The] [N dog]] [T′ [T +Pst] [VP [V dashed] [PP [P to] [NP [Det the] [N door]]]]]]',
+  'We handed the man a map': '[TP [NP [N We]] [T′ [T +Pst] [VP [V′ [V handed] [NP [Det the] [N man]]] [NP [Det a] [N map]]]]]',
+  'She gave a diploma to the student': '[TP [NP [N She]] [T′ [T +Pst] [VP [V′ [V gave] [NP [Det a] [N diploma]]] [PP [P to] [NP [Det the] [N student]]]]]]',
+  'We bought a hat for Andy': '[TP [NP [N We]] [T′ [T +Pst] [VP [V′ [V bought] [NP [Det a] [N hat]]] [PP [P for] [NP [N Andy]]]]]]',
+  'Chris put the muffler on the car': '[TP [NP [N Chris]] [T′ [T +Pst] [VP [V′ [V put] [NP [Det the] [N muffler]]] [PP [P on] [NP [Det the] [N car]]]]]]',
+  'I talked to a doctor about Sue': '[TP [NP [N I]] [T′ [T +Pst] [VP [V′ [V talked] [PP [P to] [NP [Det a] [N doctor]]]] [PP [P about] [NP [N Sue]]]]]]',
   'curious about China': '[AP [A curious] [PP [P about] [NP [N China]]]]',
   'down into the cellar': '[PP [P down] [PP [P into] [NP [Det the] [N cellar]]]]',
   'in the house': '[PP [P in] [NP [Det the] [N house]]]',
@@ -59,10 +59,10 @@ test('slides 24-25: adjunction is recursive on N′, the of-PP is a complement',
   assert.ok(t2.includes('[NP [Det the] [N′ [N′ [N′ [N student] [PP [P of] [NP [N linguistics]]]] [PP [P with] [NP [Det the] [N′ [AP [A pink]] [N′ [N tablet]]]]]] [PP [P on] [NP [Det the] [N sofa]]]]]'), t2.join('\n'));
 });
 
-test('slides 14-16: the constituents of the test sentence', () => {
+test('slides I 14-16 (with Syntax II TP): the constituents of the test sentence', () => {
   const t = trees('The children will stop at the corner');
   assert.equal(t.length, 1);
-  assert.equal(t[0], '[S [NP [Det The] [N children]] [VP [Aux will] [VP [V′ [V′ [V stop]] [PP [P at] [NP [Det the] [N corner]]]]]]]');
+  assert.equal(t[0], '[TP [NP [Det The] [N children]] [T′ [T will] [VP [V′ [V stop]] [PP [P at] [NP [Det the] [N corner]]]]]]');
 });
 
 test('slide 20: complements vs adjuncts', () => {
@@ -71,7 +71,7 @@ test('slide 20: complements vs adjuncts', () => {
   // the mouse [in the box]: adjunct, sister of N′
   assert.equal(trees('the mouse in the box')[0], '[NP [Det the] [N′ [N′ [N mouse]] [PP [P in] [NP [Det the] [N box]]]]]');
   // read a book [in the garden]: the VP reading has the PP as a V′ adjunct
-  assert.ok(trees('read a book in the garden').includes('[VP [V′ [V′ [V read] [NP [Det a] [N book]]] [PP [P in] [NP [Det the] [N garden]]]]]'));
+  assert.ok(trees('read a book in the garden').includes('[VP [V′ [V read] [NP [Det a] [N book]]] [PP [P in] [NP [Det the] [N garden]]]]'));
 });
 
 test('slides 18-19: types of phrases', () => {
@@ -85,6 +85,7 @@ test('slides 18-19: types of phrases', () => {
 
 test('tagger uses the course categories', () => {
   assert.deepEqual(guess(tokenize('she is very happy')), ['N', 'V', 'Deg', 'A']);
+  assert.deepEqual(guess(tokenize('the student will read the book')), ['Det', 'N', 'T', 'V', 'Det', 'N']);
   assert.deepEqual(guess(tokenize("the child's bicycle")), ['Det', 'N', 'N']);
   assert.deepEqual(guess(tokenize('his car')), ['N', 'N']);
   assert.deepEqual(guess(tokenize('he got down')), ['N', 'V', 'P']);

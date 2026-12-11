@@ -11,7 +11,7 @@ test('Select one node to wrap it: a command, Select is V, to wrap it is a purpos
   const r = run('Select one node to wrap it');
   assert.equal(r.imper, true);
   assert.equal(r.tags[0], 'V');
-  assert.equal(brackets(r.parses[0]), '[S [NP ∅] [VP [V′ [V′ [V Select] [NP [Det one] [N node]]] [VP [Aux to] [VP [V wrap] [NP [N it]]]]]]]');
+  assert.equal(brackets(r.parses[0]), '[TP [NP ∅] [T′ [T −Pst] [VP [V′ [V Select] [NP [Det one] [N node]]] [VP [Aux to] [VP [V wrap] [NP [N it]]]]]]]');
 });
 
 // Instruction verbs, known and invented, at the start of a command are always verbs.
@@ -28,7 +28,7 @@ for (const v of VERBS) {
       assert.ok(r.parses.length >= 1, 'no analysis');
       assert.equal(r.tags[0], 'V', 'first word must be a verb, got ' + r.tags[0]);
       assert.equal(r.imper, true, 'should be read as a command with a silent subject');
-      assert.ok(brackets(r.parses[0]).startsWith('[S [NP ∅] [VP'), brackets(r.parses[0]));
+      assert.ok(brackets(r.parses[0]).startsWith('[TP [NP ∅] [T′ [T −Pst] [VP'), brackets(r.parses[0]));
     });
   }
 }
@@ -46,7 +46,7 @@ test('an infinitive is never the predicate of a main clause', () => {
   for (const s of SENTENCES) {
     for (const p of run(s).parses) {
       for (const n of nodes(p)) {
-        if (n.label === 'S' && n.kids.length === 2 && n.kids[1].label === 'VP') {
+        if ((n.label === 'T′' || n.label === 'TP') && n.kids.length === 2 && n.kids[1].label === 'VP') {
           assert.notEqual(n.kids[1].kids[0] && n.kids[1].kids[0].word && n.kids[1].kids[0].word.toLowerCase(), 'to', s + ': ' + brackets(p));
         }
       }
@@ -64,6 +64,6 @@ test('an unknown word is tagged Adv only if it ends in -ly', () => {
 });
 
 test('purpose infinitives attach to V′, infinitive complements are sisters of V', () => {
-  assert.equal(brackets(run('she came to help us').parses[0]), '[S [NP [N she]] [VP [V′ [V′ [V came]] [VP [Aux to] [VP [V help] [NP [N us]]]]]]]');
-  assert.equal(brackets(run('I want to leave').parses[0]), '[S [NP [N I]] [VP [V want] [VP [Aux to] [VP [V leave]]]]]');
+  assert.equal(brackets(run('she came to help us').parses[0]), '[TP [NP [N she]] [T′ [T +Pst] [VP [V′ [V came]] [VP [Aux to] [VP [V help] [NP [N us]]]]]]]');
+  assert.equal(brackets(run('I want to leave').parses[0]), '[TP [NP [N I]] [T′ [T −Pst] [VP [V want] [VP [Aux to] [VP [V leave]]]]]]');
 });
